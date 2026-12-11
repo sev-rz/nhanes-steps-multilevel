@@ -17,6 +17,7 @@ All code is in R. The report is `article/article.pdf`.
 
 | Path                      | What it is                                                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `DECISIONS.md`            | Every analysis choice, what backs it, and which choices are our own                                           |
 | `R/00_install_packages.R` | Installs the R packages (run once)                                                                            |
 | `R/common.R`              | Settings and small helpers shared by all scripts                                                              |
 | `R/models.R`              | The three models: daily random intercept, hourly participant and day intercepts, MFPCA                        |
