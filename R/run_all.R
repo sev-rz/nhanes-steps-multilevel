@@ -1,4 +1,4 @@
-# Runs everything in order (about 20 minutes). The printed output goes to results/logs.
+# Runs everything in order (20 to 30 minutes). The printed output goes to results/logs.
 
 ## 0. Configuration ------------------------------------------------------------
 RSCRIPT <- file.path(R.home("bin"), "Rscript")
@@ -7,7 +7,8 @@ SCRIPTS <- c("01_build_data", "02_daily_icc", "03_three_level", "04_mfpca", "05_
              "07_check_article")
 
 dir.create(LOG_DIR, recursive = TRUE, showWarnings = FALSE)
-writeLines(capture.output(sessionInfo()), file.path(LOG_DIR, "session_info.txt"))   # R and package versions
+writeLines(capture.output(sessionInfo(package = c("data.table", "lme4"))),   # R and package versions
+           file.path(LOG_DIR, "session_info.txt"))
 
 
 ## 1. Tables, models and figures -----------------------------------------------

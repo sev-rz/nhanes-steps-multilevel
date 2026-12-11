@@ -28,7 +28,7 @@ All code is in R. The report is `article/article.pdf`.
 | `R/05_sensitivity.R`      | The three steps under another valid-day rule, with at least 4 valid days, in each survey cycle and in three age groups |
 | `R/06_figures.R`          | Figures 1 and 2 and supplementary figures S1 and S2, drawn with base R graphics                                |
 | `R/07_check_article.R`    | Checks that the numbers quoted in the article are the numbers in the result tables, after rounding           |
-| `R/run_all.R`             | Runs everything in order                                                                                      |
+| `R/run_all.R`             | Runs everything in order and records the R and package versions in `results/logs/session_info.txt`          |
 | `data/raw/`               | The input data (see below)                                                                                    |
 | `results/`                | Result tables written by scripts 01 to 05; `results/logs/` keeps their printed output                        |
 | `figures/`                | Figures as PDF (`fig1`, `fig2` in the article, `S1` and `S2` in the supplement)                               |
@@ -68,11 +68,13 @@ f3b76a9b163ac5b55f3969c88ccf51fbd004b2c17216f2eebe3d398ad260564e  subject-info.c
 
 1. Open the project folder in RStudio, or `cd` into it, so that it is the working directory.
 2. Run `Rscript R/00_install_packages.R` once.
-3. Run `Rscript R/run_all.R` (about 20 minutes on a laptop with 10 cores, most of it the bootstrap of script 03), or open the scripts 01 to 07 one by one and press Source.
+3. Run `Rscript R/run_all.R` (20 to 30 minutes on a laptop with 10 cores, most of it the bootstrap of script 03), or open the scripts 01 to 07 one by one and press Source.
+   Each bootstrap resample `b` uses the seed 2026 + `b`, so the results do not depend on the number of cores.
 4. Compile `article/article.tex` twice with XeLaTeX, for example `cd article && tectonic article.tex`.
 
 The scripts read the compressed files with `xz` through `data.table::fread`, so `xz` must be on the path (it is on macOS and Linux;
 on Windows it comes with Git for Windows or Rtools). The bootstraps use `parallel::mclapply`, which runs on one core on Windows, so
 `run_all.R` takes several times longer there.
 
-R packages: data.table, lme4. The figures need no plotting package.
+R packages: data.table, lme4. The figures need no plotting package. The results in this repository were produced with R 4.6.2;
+`results/logs/session_info.txt` lists the package versions.
