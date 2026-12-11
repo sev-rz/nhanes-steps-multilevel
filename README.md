@@ -25,12 +25,12 @@ All code is in R. The report is `article/article.pdf`.
 | `R/03_three_level.R`      | Step 2: participant, day and hour variance of log hourly steps with a bootstrap                               |
 | `R/04_mfpca.R`            | Step 3: MFPCA by hour, bootstrap, eigenfunctions, pooled FPCA baseline, smoothing sensitivity, raw-moment checks, hourly split-half validation |
 | `R/05_sensitivity.R`      | The three steps under another valid-day rule, with at least 4 valid days, in each survey cycle and in three age groups |
-| `R/06_figures.R`          | Figures 1 and 2 and supplementary figures S1 to S3, drawn with base R graphics                                |
+| `R/06_figures.R`          | Figures 1 and 2 and supplementary figures S1 and S2, drawn with base R graphics                                |
 | `R/07_check_article.R`    | Checks that the numbers quoted in the article are the numbers in the result tables, after rounding           |
 | `R/run_all.R`             | Runs everything in order                                                                                      |
 | `data/raw/`               | The input data (see below)                                                                                    |
 | `results/`                | Result tables written by scripts 01 to 05; `results/logs/` keeps their printed output                        |
-| `figures/`                | Figures as PDF (`fig1`, `fig2` in the article, `S1` to `S3` in the supplement)                               |
+| `figures/`                | Figures as PDF (`fig1`, `fig2` in the article, `S1` and `S2` in the supplement)                               |
 | `article/`                | LaTeX source and PDF of the report (XeLaTeX; fonts Charter, Avenir Next, Menlo, STIX Two Math)                 |
 
 ## Data

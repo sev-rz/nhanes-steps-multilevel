@@ -9,7 +9,6 @@ f1    <- function(x) sprintf("%.1f", x)
 f2    <- function(x) sprintf("%.2f", x)
 pct   <- function(x, digits = 0) paste0(sprintf(paste0("%.", digits, "f"), 100 * x), "\\%")
 comma <- function(x) formatC(round(x), format = "d", big.mark = ",")
-ci2   <- function(x, lo, hi) sprintf("%s [%s, %s]", f2(x), f2(lo), f2(hi))
 pci   <- function(x, lo, hi) sprintf("%s (%s to %s)", pct(x), pct(lo), pct(hi))
 
 found <- character(0)
@@ -75,8 +74,7 @@ expect(sprintf("%s (95\\%% CI %s to %s)", f2(main$icc), f2(main$lo), f2(main$hi)
        sprintf("%s steps", comma(1000 * sqrt(main$var_person))), sprintf("%s steps", comma(1000 * sqrt(main$var_day))),
        sprintf("%s fewer steps", comma(-1000 * main$weekend)),
        sprintf("%d days give a reliability of 0.8 and %d days a reliability of 0.9", main$days_for_0.8, main$days_for_0.9),
-       sprintf("%s on the original scale and %s on the log scale", f2(main$icc), f2(icc[2]$icc)),
-       ci2(main$icc, main$lo, main$hi), ci2(1 - main$icc, 1 - main$hi, 1 - main$lo))
+       sprintf("%s on the original scale and %s on the log scale", f2(main$icc), f2(icc[2]$icc)))
 stopifnot(spearman_brown(main$icc, 7) > 0.9)
 
 sh <- read_table("split_half.csv")
@@ -100,12 +98,7 @@ expect(sprintf("%s of the total variance of log hourly steps (95\\%% CI %s to %s
        pci(r("day")$share_without_rhythm, r("day")$lo_without_rhythm, r("day")$hi_without_rhythm),
        pci(r("hour")$share_without_rhythm, r("hour")$lo_without_rhythm, r("hour")$hi_without_rhythm),
        sprintf("%s between participants, %s between days and %s within the day",
-               pct(r("person")$share_without_rhythm), pct(r("day")$share_without_rhythm), pct(r("hour")$share_without_rhythm)),
-       f2(r("person")$variance / (r("person")$variance + r("day")$variance)))
-for (comp in c("rhythm", "person", "day", "hour")) {
-  expect(ci2(r(comp)$share, r(comp)$share_lo, r(comp)$share_hi))
-  if (comp != "rhythm") expect(ci2(r(comp)$share_without_rhythm, r(comp)$lo_without_rhythm, r(comp)$hi_without_rhythm))
-}
+               pct(r("person")$share_without_rhythm), pct(r("day")$share_without_rhythm), pct(r("hour")$share_without_rhythm)))
 
 
 ## 4. Step 3 -------------------------------------------------------------------
@@ -114,7 +107,6 @@ expect(comma(ms$days), pct(ms$share_of_valid_days, 1), comma(ms$participants))
 
 lv <- read_table("mfpca_levels.csv")
 l <- function(comp) lv[grepl(comp, component)]
-for (comp in c("^person", "^day", "^noise", "rho_w")) expect(ci2(l(comp)$share, l(comp)$lo, l(comp)$hi))
 expect(pci(l("^person")$share, l("^person")$lo, l("^person")$hi), pci(l("^day")$share, l("^day")$lo, l("^day")$hi),
        pci(l("^noise")$share, l("^noise")$lo, l("^noise")$hi),
        sprintf("$\\rho_W=%s$ (%s to %s)", f2(l("rho_w")$share), f2(l("rho_w")$lo), f2(l("rho_w")$hi)),

@@ -140,26 +140,9 @@ Of the 11,437 participants in the step file, 7,267 were aged 20 or older, 6,992 
 Daily totals were right-skewed, with a mean of 2,492 steps per valid day (SD 1,945) and a skewness of 2.02 (\figref{1}b). A valid day had a median of 15.25 hours of wake wear. Weekdays averaged 2,535 to 2,605 steps, Saturdays 2,371 and Sundays 2,122. People who walked more also varied more: across participants, the mean and the standard deviation of daily steps correlated at 0.77. The 581 adults excluded for having fewer than 3 valid days were younger than those analyzed (mean age 44.4 against 49.6 years) and had a similar share of women (51.3\% against 52.5\%).
 
 \subsection{Daily totals: most variance lies between participants}
-The standard deviation between participants was 1,520 steps, and between days of the same participant 1,204 steps (Table~\ref{tab:shares}). Weekend days had 327 fewer steps. The intraclass correlation was 0.61 (95\% CI 0.60 to 0.63), as H1 predicted. By the Spearman--Brown formula, 3 days give a reliability of 0.8 and 6 days a reliability of 0.9, or 3 and 7 days at the lower end of the interval (\figref{3}a). The model assumptions hold only roughly. On the original scale, the predicted participant effects and the residuals were right-skewed (skewness 1.52 and 1.25). On the log scale, the residuals were close to symmetric (skewness $-0.38$), the participant effects were left-skewed ($-1.22$), and the intraclass correlation was 0.75. We report the original scale because the mean of daily steps is the summary used in practice.
+The standard deviation between participants was 1,520 steps, and between days of the same participant 1,204 steps. Weekend days had 327 fewer steps. The intraclass correlation was 0.61 (95\% CI 0.60 to 0.63), as H1 predicted. By the Spearman--Brown formula, 3 days give a reliability of 0.8 and 6 days a reliability of 0.9, or 3 and 7 days at the lower end of the interval. The model assumptions hold only roughly. On the original scale, the predicted participant effects and the residuals were right-skewed (skewness 1.52 and 1.25). On the log scale, the residuals were close to symmetric (skewness $-0.38$), the participant effects were left-skewed ($-1.22$), and the intraclass correlation was 0.75. We report the original scale because the mean of daily steps is the summary used in practice.
 
 The split-half check found a small departure from the model. In 5,828 participants with at least 6 valid days, the means of the first and the next 3 days correlated at 0.81 (95\% CI 0.80 to 0.82), against 0.84 predicted from the intraclass correlation of the same days, a difference of $-0.03$ (95\% CI $-0.04$ to $-0.02$). Days are therefore not fully exchangeable. Two weekdays of the same participant correlated at 0.70, but a weekday and a weekend day only at 0.56, so participants differ in their weekend effect. Days also agreed less the further apart they were, from 0.68 for adjacent valid days to 0.57 for days five valid days apart. Even so, the mean of 3 days had a reliability above 0.8.
-
-\begin{table*}[t]
-\caption{Shares of variance in the three steps. Step 2 is shown as shares of the total variance of log hourly steps and as shares after removing the shared rhythm. Step 3 decomposes the same kind of residuals on complete days, with 12 knots. Its day and within-day shares depend on the smoothing (Table~\ref{tab:sens}). Brackets: 95\% bootstrap intervals over participants.}\label{tab:shares}
-\tabsf
-\begin{tabularx}{\textwidth}{Lrrrr}
-\toprule
-Component & Step 1: daily totals & Step 2: share of total & Step 2: without rhythm & Step 3: MFPCA \\
-\midrule
-Shared rhythm (weekday or weekend mean by hour) & -- & 0.37 [0.36, 0.37] & -- & -- \\
-Participant & 0.61 [0.60, 0.63] & 0.08 [0.08, 0.08] & 0.13 [0.12, 0.13] & 0.34 [0.32, 0.35] \\
-Day within participant & 0.39 [0.37, 0.40] & 0.01 [0.01, 0.01] & 0.02 [0.02, 0.02] & 0.41 [0.40, 0.42] \\
-Within day & -- & 0.54 [0.54, 0.55] & 0.85 [0.85, 0.86] & 0.25 [0.25, 0.27] \\
-\midrule
-Participant / (participant + day) & 0.61 & -- & 0.87 & 0.45 [0.44, 0.47] \\
-\bottomrule
-\end{tabularx}
-\end{table*}
 
 \subsection{Hourly steps with participant and day intercepts}
 \begin{figure*}[t]\centering
@@ -167,7 +150,7 @@ Participant / (participant + day) & 0.61 & -- & 0.87 & 0.45 [0.44, 0.47] \\
 \caption{Shares of variance in the three steps. Step 1 decomposes daily totals and has no within-day part. Steps 2 and 3 decompose log hourly steps after removing the shared weekday or weekend rhythm, which explains a further 37\% of the total variance. In step 2 the within-day part is the hour-to-hour residual. In step 3 it is the noise left after the participant and day curves, with 12 knots; its split from the day level depends on the smoothing (Table~\ref{tab:sens}).}\label{fig:shares}
 \end{figure*}
 
-The hourly model used 1,016,784 hours. The shared rhythm explained 37\% of the total variance of log hourly steps (95\% CI 36\% to 37\%). It is low at night, rises steeply between 05:00 and 08:00, and rises later on weekend mornings (\figref{1}c). Of the variance around the rhythm, the participant intercept took 13\% (12\% to 13\%), the day intercept 2\% (2\% to 2\%) and the hour-to-hour residual 85\% (85\% to 86\%) (Table~\ref{tab:shares}, Fig.~\ref{fig:shares}). Taken literally, this says that days of the same person hardly differ. Daily totals do vary from day to day, however, so this reading is suspect, and step 3 shows why.
+The hourly model used 1,016,784 hours. The shared rhythm explained 37\% of the total variance of log hourly steps (95\% CI 36\% to 37\%). It is low at night, rises steeply between 05:00 and 08:00, and rises later on weekend mornings (\figref{1}c). Of the variance around the rhythm, the participant intercept took 13\% (12\% to 13\%), the day intercept 2\% (2\% to 2\%) and the hour-to-hour residual 85\% (85\% to 86\%) (Fig.~\ref{fig:shares}). Taken literally, this says that days of the same person hardly differ. Daily totals do vary from day to day, however, so this reading is suspect, and step 3 shows why.
 
 \subsection{Hourly profiles with MFPCA}
 \begin{figure*}[t]\centering
@@ -175,7 +158,7 @@ The hourly model used 1,016,784 hours. The shared rhythm explained 37\% of the t
 \caption{Levels by hour of the day. \textbf{a}, MFPCA participant-level and day-level variance, noise variance, their sum (model total) and the observed variance of the centered log hourly steps. Open circles: participant variance estimated without smoothing, from products of residuals of two different days of the same participant. \textbf{b}, Reliability of one day's value at each hour: raw participant variance divided by the observed variance (line), and the value implied by the correlation between the means of the first 3 and the next 3 valid days (points).}\label{fig:hour}
 \end{figure*}
 
-MFPCA used the 38,808 valid days (89.3\%) with all 24 hours, from 6,475 participants. Of the variance around the rhythm, 34\% (32\% to 35\%) lay at the participant level, 41\% (40\% to 42\%) at the day level and 25\% (25\% to 27\%) in hour-to-hour noise, and $\rho_W=0.45$ (0.44 to 0.47) (Table~\ref{tab:shares}). Only the participant share is close to a property of the data alone. Without smoothing it was 35\%, and with 8 and 16 knots 32\% and 34\%, while the day share moved from 33\% to 53\%, the noise share from 35\% to 13\% and $\rho_W$ from 0.49 to 0.39 (Table~\ref{tab:sens}). The bootstrap intervals keep the number of knots fixed, so they do not include this uncertainty. The smoothed participant variance differed from the raw estimate by at most 10\% of the raw value, most in the morning peak (Fig.~\ref{fig:hour}a).
+MFPCA used the 38,808 valid days (89.3\%) with all 24 hours, from 6,475 participants. Of the variance around the rhythm, 34\% (32\% to 35\%) lay at the participant level, 41\% (40\% to 42\%) at the day level and 25\% (25\% to 27\%) in hour-to-hour noise, and $\rho_W=0.45$ (0.44 to 0.47) (Fig.~\ref{fig:shares}). Only the participant share is close to a property of the data alone. Without smoothing it was 35\%, and with 8 and 16 knots 32\% and 34\%, while the day share moved from 33\% to 53\%, the noise share from 35\% to 13\% and $\rho_W$ from 0.49 to 0.39 (Table~\ref{tab:sens}). The bootstrap intervals keep the number of knots fixed, so they do not include this uncertainty. The smoothed participant variance differed from the raw estimate by at most 10\% of the raw value, most in the morning peak (Fig.~\ref{fig:hour}a).
 
 A model-free calculation shows what a day intercept misses. A day's deviations from the participant's usual profile correlated at 0.29 between hours one hour apart, 0.14 two hours apart and 0.05 four hours apart, and close to zero beyond. Across all pairs of different hours, the covariance of these day deviations was 0.04 of their variance, against 0.32 for the participant deviations. Days therefore differ mostly by short, hour-scale deviations, which a whole-day intercept cannot represent and which step 2 left in its residual. Participants differ more by a level that persists through the day.
 
@@ -186,7 +169,7 @@ The eigenfunctions show how participants and days differ (\figref{2}). The first
 Pooled FPCA found a first component that explained 21.6\% of the variance. Its absolute cosine with the first participant component was 0.99, and with the first day component 0.88 (\figref{2}c). It resembles the participant shape, but it cannot say how much of its variance comes from participants and how much from days.
 
 \subsection{Sensitivity analyses}
-The answers changed little with the sample (Table~\ref{tab:sens}, \figref{3}b). Under the other valid-day rule, 6,272 participants with 39,871 days remained, and the intraclass correlation was 0.623 and the step 3 participant share 0.342. With at least 4 valid days, every estimate changed by less than 0.01. The two survey cycles gave intraclass correlations of 0.605 and 0.620 and step 3 participant shares of 0.335 and 0.340. In all five samples, 3 days gave a reliability of 0.8.
+The answers changed little with the sample (Table~\ref{tab:sens}). Under the other valid-day rule, 6,272 participants with 39,871 days remained, and the intraclass correlation was 0.623 and the step 3 participant share 0.342. With at least 4 valid days, every estimate changed by less than 0.01. The two survey cycles gave intraclass correlations of 0.605 and 0.620 and step 3 participant shares of 0.335 and 0.340. In all five samples, 3 days gave a reliability of 0.8.
 
 \begin{table}[t]
 \caption{Sensitivity analyses. Upper part: ICC of daily steps (step 1) and participant share of the variance around the shared rhythm (steps 2 and 3), in the main sample, four sensitivity samples and three age groups. Lower part: MFPCA shares in the main sample with 8, 12 and 16 knots.}\label{tab:sens}
@@ -279,11 +262,6 @@ In NHANES adults, daily step totals mostly reflect stable differences between pe
 \vspace{14pt}
 \includegraphics[width=0.95\textwidth]{../figures/S2_shapes.pdf}
 \caption{Principal shapes. \textbf{a}, First three participant-level eigenfunctions with their share of the participant-level variance. \textbf{b}, First three day-level eigenfunctions. \textbf{c}, First component of ordinary FPCA of all days pooled, scaled like the MFPCA eigenfunctions, against the first participant-level and day-level eigenfunctions. Signs are arbitrary and were chosen so that each curve has a positive sum.}
-\end{figure}
-
-\begin{figure}[h!]\centering
-\includegraphics[width=0.92\textwidth]{../figures/S3_reliability.pdf}
-\caption{Reliability and sensitivity. \textbf{a}, Reliability of the mean daily steps over $D$ valid days from the Spearman--Brown formula with the intraclass correlation of step 1 (line, grey band from its 95\% interval) and the observed correlation between the means of the first 3 and the next 3 valid days in 5,828 participants (point with 95\% interval). Open circle: prediction from the intraclass correlation of the same participants' first 6 valid days. Dotted lines: reliability 0.8 and 0.9. \textbf{b}, Participant share in the three steps (step 1: ICC of daily steps; steps 2 and 3: share of the variance around the shared rhythm) for the main analysis, four sensitivity samples and three age groups.}
 \end{figure}
 
 \end{document}

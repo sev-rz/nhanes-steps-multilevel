@@ -1,4 +1,4 @@
-# Figures 1 and 2 of the article and supplementary figures S1 to S3, in base R graphics.
+# Figures 1 and 2 of the article and supplementary figures S1 and S2, in base R graphics.
 
 ## 0. Configuration ------------------------------------------------------------
 source("R/common.R")
@@ -148,35 +148,4 @@ lines(HOURS, positive(shapes[level == "day" & pc == 1, value]), col = LEVEL_COL[
 legend("bottomleft", c("pooled FPCA PC1", "participant PC1", "day PC1"), col = c("grey60", LEVEL_COL[1:2]),
        lty = c(1, 1, 2), lwd = c(2.5, 1.5, 1.5), bty = "n", cex = 0.85)
 panel_title("c", "Pooled FPCA against MFPCA")
-close_figure()
-
-
-## 5. Fig. S3: reliability and sensitivity --------------------------------------
-reliability <- read_table("reliability_curve.csv")
-split_half  <- read_table("split_half.csv")
-sens        <- read_table("sensitivity.csv")
-
-open_figure("S3_reliability", 7.0, 2.9, matrix(1:2, 1), widths = c(1, 1.25))
-plot(NA, xlim = range(reliability$days), ylim = c(0.5, 1), xlab = "Number of valid days averaged",
-     ylab = "Reliability of the mean daily steps")
-band(reliability$days, reliability$lo, reliability$hi)
-lines(reliability$days, reliability$reliability, lwd = 1.5)
-abline(h = c(0.8, 0.9), lty = 3)
-arrows(split_half$days_each, split_half$lo, split_half$days_each, split_half$hi, angle = 90, code = 3, length = 0.03)
-points(split_half$days_each, split_half$observed, pch = 16)
-points(split_half$days_each, split_half$predicted, pch = 1)
-legend("bottomright", c("Spearman-Brown from the ICC", "first 3 days vs next 3 days", "prediction from the same days"),
-       lty = c(1, NA, NA), pch = c(NA, 16, 1), lwd = c(1.5, NA, NA), bty = "n", cex = 0.85)
-panel_title("a", "How many days are needed")
-
-par(mar = c(3.4, 11.5, 2.2, 0.8))
-y <- rev(seq_len(nrow(sens)))
-plot(NA, xlim = c(0, 1), ylim = c(0.5, nrow(sens) + 2.3), yaxt = "n", ylab = "", xlab = "Participant share")
-axis(2, at = y, labels = sens$sample, las = 1, tick = FALSE)
-points(sens$icc_daily, y, pch = 16)
-points(sens$mfpca_person, y, pch = 17, col = "#1F6F5C")
-points(sens$person, y, pch = 15, col = "#D9822B")
-legend("top", c("step 1: ICC of daily steps", "step 2: hourly intercepts", "step 3: MFPCA participant share"),
-       pch = c(16, 15, 17), col = c("black", "#D9822B", "#1F6F5C"), bty = "n", cex = 0.85)
-panel_title("b", "Sensitivity analyses")
 close_figure()
