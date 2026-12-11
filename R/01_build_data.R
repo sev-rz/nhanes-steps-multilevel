@@ -36,7 +36,8 @@ days <- subj[, .(SEQN, age = age_in_years_at_screening, gender, cycle = data_rel
 stopifnot(!anyNA(days$age))
 days[, in_scope := age >= MIN_AGE & day %in% FULL_DAYS]
 days[, main_rule := in_scope & wake_min >= 60 * MIN_WAKE_HOURS]
-days[, koffman_rule := in_scope & worn_min >= 1368 & wake_min >= 420]   # first two conditions of Koffman et al.; the third needs MIMS
+# The other rule is the first two conditions of Koffman et al.; their third condition needs MIMS, which we do not have.
+days[, koffman_rule := in_scope & worn_min >= 1368 & wake_min >= 420]
 
 
 ## 3. Hour and half-hour tables for the adult full days ------------------------
@@ -48,7 +49,8 @@ bin_table <- function(width) {
     s <- S[keep, cols]
     s[!worn[keep, cols]] <- NA
     n <- rowSums(!is.na(s))
-    data.table(row = keep, bin = b, n_worn = n, steps = ifelse(n >= width / 2, rowSums(s, na.rm = TRUE) * width / n, NA))
+    steps <- ifelse(n >= width / 2, rowSums(s, na.rm = TRUE) * width / n, NA)
+    data.table(row = keep, bin = b, n_worn = n, steps = steps)
   }))
   bins <- cbind(days[bins$row, .(SEQN, day, weekend)], bins[, .(bin, n_worn, steps)])
   bins[!is.na(steps)]

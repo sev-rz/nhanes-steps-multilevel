@@ -104,10 +104,11 @@ save_table(resolution, "resolution.csv")
 ## 7. Validation by hour: the first 3 valid days against the next 3 -------------
 hh[, r := y - mean(y), by = .(hour, weekend)]
 setorder(hh, SEQN, hour, day)
-hh[, order := seq_len(.N), by = .(SEQN, hour)]
+hh[, day_index := seq_len(.N), by = .(SEQN, hour)]
 hh[, n_hour := .N, by = .(SEQN, hour)]
-split_hour <- hh[n_hour >= 6 & order <= 6, .(first = mean(r[order <= 3]), second = mean(r[order > 3])), by = .(SEQN, hour)][
-  , .(participants = .N, observed = cor(first, second)), by = hour][order(hour)]
+halves <- hh[n_hour >= 6 & day_index <= 6, .(first = mean(r[day_index <= 3]), second = mean(r[day_index > 3])),
+             by = .(SEQN, hour)]
+split_hour <- halves[, .(participants = .N, observed = cor(first, second)), by = hour][order(hour)]
 split_hour[, one_day := observed / (3 - 2 * observed)]   # Spearman-Brown solved for one day
 split_hour[, days_for_0.8 := days_needed(one_day, 0.8)]
 split_hour[, days_moments := by_hour$days_for_0.8]

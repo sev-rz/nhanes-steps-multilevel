@@ -32,8 +32,9 @@ profile_matrix <- function(h, bin = "hour") {
   list(Y = Y, id = wide$SEQN)
 }
 
-# Products of residuals from two different days of the same participant estimate the participant covariance
-# C_b (Di et al. 2009). Each participant with at least 2 days counts once.
+# Participant covariance C_b (Di et al. 2009): the mean product Y_ij Y_ik' over pairs of two different days j != k
+# of the same participant. For one participant with day sum s, the sum over all such pairs is s s' - sum_j Y_ij Y_ij',
+# so no loop over pairs is needed. Each participant with at least 2 days gets the same weight.
 pair_covariance <- function(Y, id) {
   s <- rowsum(Y, id)
   n <- as.vector(rowsum(rep(1, length(id)), id))
@@ -56,4 +57,4 @@ moment_mfpca <- function(p) {
   list(C_T = C_T, C_b = C_b, C_e = C_e, shares = shares)
 }
 
-raw_participant_share <- function(p) moment_mfpca(p)$shares[["participant"]]
+participant_share <- function(p) moment_mfpca(p)$shares[["participant"]]

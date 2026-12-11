@@ -55,7 +55,7 @@ profile <- dcast(hh[, .(y = mean(y)), by = .(hour, weekend)], hour ~ weekend, va
 hour_matplot(profile[, .(`FALSE`, `TRUE`)], "Mean log(1 + steps per hour)", "(c) Shared daily rhythm",
              lty = 1:2, lwd = 1.5, col = c(INK, TEAL))
 legend("bottom", c("weekday", "weekend"), lty = 1:2, lwd = 1.5, col = c(INK, TEAL))
-dev.off()
+invisible(dev.off())
 
 
 ## 2. Fig. 1: shares of variance in the three steps ----------------------------
@@ -76,7 +76,7 @@ mid <- barplot(shares[, 3:1], horiz = TRUE, las = 1, xlim = c(0, 1), xlab = "Sha
 starts <- apply(shares[, 3:1], 2, function(s) cumsum(s) - s / 2)
 labels <- ifelse(shares[, 3:1] >= 0.04, sprintf("%.2f", shares[, 3:1]), "")
 text(starts, rep(mid, each = 3), labels, col = c("white", INK, INK))
-dev.off()
+invisible(dev.off())
 
 
 ## 3. Fig. 2: the levels at each hour ------------------------------------------
@@ -98,7 +98,7 @@ abline(h = icc$icc, lty = 2, col = GREY)   # one day's total steps, step 1
 text(0.3, icc$icc, "one day's total (step 1)", adj = c(0, -0.5), cex = 0.85)
 legend("bottomright", c("participant / total variance", "split-half, 3 vs 3 days"),
        lty = c(1, NA), lwd = c(1.5, NA), pch = c(NA, 1), col = c(TEAL, INK), cex = 0.85)
-dev.off()
+invisible(dev.off())
 
 
 ## 4. Fig. S2: shapes at each level ---------------------------------------------
@@ -123,4 +123,4 @@ hour_matplot(cbind(positive(pooled$pc1), positive(shapes[level == "person" & pc 
              "Eigenvector", "(c) Pooled FPCA against MFPCA", lty = 1:3, lwd = 1.5, col = LINES, ylim = ylim)
 abline(h = 0, col = "grey80")
 legend("bottomleft", c("pooled FPCA PC1", "participant PC1", "day PC1"), lty = 1:3, lwd = 1.5, col = LINES)
-dev.off()
+invisible(dev.off())

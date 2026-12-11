@@ -27,12 +27,12 @@ hours_of <- function(d) {
   h
 }
 
-# Daily ICC and unsmoothed hourly participant share of a resample of participants. The day table and the
+# Daily ICC and hourly participant share (step 3) of a resample of participants. The day table and the
 # hour table are resampled with the same draw, so a participant keeps the same new id in both.
 two_shares <- function(d, h, draw) {
   d <- stack_resample(d, draw)
   d[, steps_k := steps / 1000]
-  c(icc = unname(fit_daily(d)["icc"]), raw_person = raw_participant_share(profile_matrix(stack_resample(h, draw))))
+  c(icc = unname(fit_daily(d)["icc"]), hourly = participant_share(profile_matrix(stack_resample(h, draw))))
 }
 
 
@@ -69,18 +69,19 @@ boot <- do.call(rbind, parallel::mclapply(seq_len(N_BOOT), function(b) {
   c(two_shares(young, h_young, resample_ids(young$SEQN)), two_shares(old, h_old, resample_ids(old$SEQN)))
 }, mc.cores = N_CORES))
 stopifnot(nrow(boot) == N_BOOT)
-colnames(boot) <- c("icc_young", "raw_young", "icc_old", "raw_old")
+colnames(boot) <- c("icc_young", "hourly_young", "icc_old", "hourly_old")
+boot <- cbind(boot, icc_diff = boot[, "icc_old"] - boot[, "icc_young"],
+              hourly_diff = boot[, "hourly_old"] - boot[, "hourly_young"])
 est_young <- unlist(sensitivity[sample == "aged 20-39", .(icc_daily, moment_person)])
 est_old   <- unlist(sensitivity[sample == "aged 60 and older", .(icc_daily, moment_person)])
-q <- function(x) quantile(x, c(0.025, 0.975))
+ci <- apply(boot[, c("icc_young", "icc_old", "icc_diff", "hourly_young", "hourly_old", "hourly_diff")], 2,
+            quantile, c(0.025, 0.975))
 age_groups <- data.table(
   quantity = c("daily ICC, 20-39", "daily ICC, 60 and older", "daily ICC, older minus younger",
                "hourly participant share, 20-39", "hourly participant share, 60 and older",
                "hourly participant share, older minus younger"),
-  estimate = c(est_young[1], est_old[1], est_old[1] - est_young[1], est_young[2], est_old[2], est_old[2] - est_young[2]),
-  lo = c(q(boot[, "icc_young"])[1], q(boot[, "icc_old"])[1], q(boot[, "icc_old"] - boot[, "icc_young"])[1],
-         q(boot[, "raw_young"])[1], q(boot[, "raw_old"])[1], q(boot[, "raw_old"] - boot[, "raw_young"])[1]),
-  hi = c(q(boot[, "icc_young"])[2], q(boot[, "icc_old"])[2], q(boot[, "icc_old"] - boot[, "icc_young"])[2],
-         q(boot[, "raw_young"])[2], q(boot[, "raw_old"])[2], q(boot[, "raw_old"] - boot[, "raw_young"])[2]))
+  estimate = c(est_young[1], est_old[1], est_old[1] - est_young[1],
+               est_young[2], est_old[2], est_old[2] - est_young[2]),
+  lo = ci[1, ], hi = ci[2, ])
 print_rounded(age_groups)
 save_table(age_groups, "age_groups.csv")
