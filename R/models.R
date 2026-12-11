@@ -1,10 +1,6 @@
 # The three models of the analysis. Scripts 02 to 05 call them on the main sample and on the sensitivity samples.
 
 library(lme4)
-library(refund)
-
-MFPCA_KNOTS <- 12   # FACE needs fewer knots than the 24 hourly points; 04_mfpca.R checks 6, 8 and 16
-
 
 # Step 1: random intercept for the participant on daily total steps (thousands).
 fit_daily <- function(d, y = "steps_k") {
@@ -23,31 +19,21 @@ fit_three_level <- function(h) {
     hour = sigma(m)^2, rhythm = var(predict(m, re.form = NA)))
 }
 
-# Hour-by-day matrix of log(1 + steps per hour) for days with all 24 hours, centred by the
-# mean weekday or weekend profile so that the MFPCA sees the same residuals as step 2.
-profile_matrix <- function(h) {
-  wide <- dcast(h, SEQN + day + weekend ~ hour, value.var = "y")
+# Day-by-bin matrix of log(1 + steps per bin) for days with every bin observed, centred by the mean weekday
+# or weekend profile so that step 3 sees the same residuals as step 2.
+profile_matrix <- function(h, bin = "hour") {
+  wide <- dcast(h, as.formula(paste("SEQN + day + weekend ~", bin)), value.var = "y")
   wide <- wide[complete.cases(wide)]
-  Y <- as.matrix(wide[, as.character(0:23), with = FALSE])
+  Y <- as.matrix(wide[, !c("SEQN", "day", "weekend")])
   for (w in c(FALSE, TRUE)) {
     rows <- wide$weekend == w
     Y[rows, ] <- sweep(Y[rows, , drop = FALSE], 2, colMeans(Y[rows, , drop = FALSE]))
   }
-  list(Y = Y, id = wide$SEQN, visit = wide[, seq_len(.N), by = SEQN]$V1)
+  list(Y = Y, id = wide$SEQN)
 }
 
-# Step 3: multilevel FPCA (Di et al. 2009) by the fast method of Cui et al. (2023).
-fit_mfpca <- function(p, knots = MFPCA_KNOTS) {
-  f <- mfpca.face(p$Y, id = p$id, visit = p$visit, twoway = FALSE, knots = knots, pve = 0.99)
-  person_t <- drop(f$efunctions$level1^2 %*% f$evalues$level1)
-  day_t    <- drop(f$efunctions$level2^2 %*% f$evalues$level2)
-  list(fit = f, person_t = person_t, day_t = day_t, noise = f$sigma2,
-       rho_w = sum(f$evalues$level1) / (sum(f$evalues$level1) + sum(f$evalues$level2)))
-}
-
-
-# Without smoothing: products of residuals from two different days of the same participant estimate the
-# participant covariance K_B (Di et al. 2009). Each participant with at least 2 days counts once.
+# Products of residuals from two different days of the same participant estimate the participant covariance
+# C_b (Di et al. 2009). Each participant with at least 2 days counts once.
 pair_covariance <- function(Y, id) {
   s <- rowsum(Y, id)
   n <- as.vector(rowsum(rep(1, length(id)), id))
@@ -56,5 +42,18 @@ pair_covariance <- function(Y, id) {
   crossprod(s * sqrt(w)) - crossprod(Y * sqrt(w_day))
 }
 
-# Participant share of the variance around the rhythm, without smoothing.
-raw_participant_share <- function(p) mean(diag(pair_covariance(p$Y, p$id))) / mean(apply(p$Y, 2, var))
+# Step 3: multilevel FPCA by the method of moments, without smoothing (study guide 5.5; Di et al. 2009).
+# Products from the same day estimate C_T, products from two different days of the same participant estimate
+# C_b, and C_e = C_T - C_b holds the day-to-day variation. The part of C_e shared by two different hours is a
+# shift of the whole day; the rest varies from hour to hour within the day.
+moment_mfpca <- function(p) {
+  C_T <- crossprod(p$Y) / nrow(p$Y)
+  C_b <- pair_covariance(p$Y, p$id)
+  C_e <- C_T - C_b
+  shared <- function(C) mean(C[row(C) != col(C)])
+  shares <- c(participant = mean(diag(C_b)), day = shared(C_e), within_day = mean(diag(C_e)) - shared(C_e)) /
+    mean(diag(C_T))
+  list(C_T = C_T, C_b = C_b, C_e = C_e, shares = shares)
+}
+
+raw_participant_share <- function(p) moment_mfpca(p)$shares[["participant"]]

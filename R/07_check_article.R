@@ -84,6 +84,11 @@ expect(sprintf("%s (95\\%% CI %s to %s)", f2(sh$observed), f2(sh$lo), f2(sh$hi))
        sprintf("a difference of $-%s$ (95\\%% CI $-%s$ to $-%s$)", f2(-sh$gap), f2(-sh$gap_lo), f2(-sh$gap_hi)),
        sprintf("or %d and %d days at the lower end", main$days_for_0.8_at_lo, main$days_for_0.9_at_lo))
 stopifnot(sh$gap_hi < 0, sh$lo > 0.8)
+sr <- read_table("split_half_random.csv")
+expect(sprintf("the correlation was %s (middle 95\\%% of splits %s to %s) against %s predicted", f2(sr$observed), f2(sr$lo), f2(sr$hi), f2(sr$predicted)),
+       sprintf("matched the model for random days (%s against %s) but not for days in date order (%s against %s)",
+               f2(sr$observed), f2(sr$predicted), f2(sh$observed), f2(sh$predicted)))
+stopifnot(abs(sr$observed - sr$predicted) < 0.01)
 
 
 ## 3. Step 2 -------------------------------------------------------------------
@@ -106,22 +111,21 @@ ms <- read_table("mfpca_sample.csv")
 expect(comma(ms$days), pct(ms$share_of_valid_days, 1), comma(ms$participants))
 
 lv <- read_table("mfpca_levels.csv")
-l <- function(comp) lv[grepl(comp, component)]
-expect(pci(l("^person")$share, l("^person")$lo, l("^person")$hi), pci(l("^day")$share, l("^day")$lo, l("^day")$hi),
-       pci(l("^noise")$share, l("^noise")$lo, l("^noise")$hi),
-       sprintf("$\\rho_W=%s$ (%s to %s)", f2(l("rho_w")$share), f2(l("rho_w")$lo), f2(l("rho_w")$hi)),
-       sprintf("placed %s at the participant level", pct(l("^person")$share)),
-       sprintf("(%s and %s in the main fit)", pct(l("^day")$share), pct(l("^noise")$share)))
+l <- function(comp) lv[component == comp]
+expect(pci(l("participant")$share, l("participant")$lo, l("participant")$hi), pci(l("day")$share, l("day")$lo, l("day")$hi),
+       pci(l("within_day")$share, l("within_day")$lo, l("within_day")$hi),
+       sprintf("put %s between participants, %s in shifts of whole days and %s within days",
+               pct(l("participant")$share), pct(l("day")$share), pct(l("within_day")$share)),
+       sprintf("against %s)", pct(l("participant")$share)), sprintf("(%s of the variance around the shared rhythm)", pct(l("within_day")$share)),
+       sprintf("whole days rarely shift (%s)", pct(l("day")$share)))
 
-kn <- read_table("mfpca_knots.csv")
-k <- function(n) kn[knots == n]
-expect(sprintf("with 6 to 16 knots %s to %s, while the day share moved from %s to %s, the noise share from %s to %s and $\\rho_W$ from %s to %s",
-               pct(k(6)$person), pct(k(16)$person), pct(k(6)$day), pct(k(16)$day), pct(k(6)$noise), pct(k(16)$noise),
-               f2(k(6)$rho_w), f2(k(16)$rho_w)),
-       sprintf("(%.0f to %s with other smoothing", 100 * k(6)$person, pct(k(16)$person)),
-       sprintf("Our $\\rho_W$ ranged from %s to %s", f2(k(16)$rho_w), f2(k(6)$rho_w)))
-for (n in kn$knots) expect(sprintf("%d%s & %.3f & %.3f & %.3f & %.3f", n, if (n == 12) " (main)" else "",
-                                    k(n)$person, k(n)$day, k(n)$noise, k(n)$rho_w))
+res <- read_table("resolution.csv")
+expect(sprintf("%s minutes (main) & %.3f & %.3f & %.3f", 60, res[1]$participant, res[1]$day, res[1]$within_day),
+       sprintf("30 minutes & %.3f & %.3f & %.3f", res[2]$participant, res[2]$day, res[2]$within_day),
+       sprintf("the participant share fell to %s, the whole-day share was %s and the within-day share rose to %s",
+               pct(res[2]$participant), pct(res[2]$day), pct(res[2]$within_day)),
+       sprintf("%s for hours and %s for half-hours", pct(res[1]$participant), pct(res[2]$participant)))
+stopifnot(res[2]$participant < res[1]$participant)
 
 ds <- read_table("day_structure.csv")
 lags <- read_table("day_lag_correlation.csv")
@@ -130,36 +134,33 @@ g <- function(x) pc[group == x, correlation]
 expect(sprintf("Two weekdays of the same participant correlated at %s, but a weekday and a weekend day only at %s",
                f2(g("weekday and weekday")), f2(g("weekday and weekend"))),
        sprintf("from %s for adjacent valid days to %s for days five valid days apart", f2(g("lag 1")), f2(g("lag 5"))),
-       sprintf("Without smoothing it was %s", pct(ds$value[1])), sprintf("%s without smoothing)", pct(ds$value[1])),
-       sprintf("was %s of their variance, against %s for the participant deviations", f2(ds$value[3]), f2(ds$value[2])),
+       sprintf("the covariance of the participant deviations was %s of their variance", f2(ds$value[1])),
+       sprintf("the same ratio was %s", f2(ds$value[2])),
        sprintf("(%s one hour apart, close to zero beyond four hours)", f2(lags$correlation[1])),
        sprintf("correlated at %s between hours one hour apart, %s two hours apart and %s four hours apart",
                f2(lags$correlation[1]), f2(lags$correlation[2]), f2(lags$correlation[4])))
-stopifnot(abs(lags$correlation[5:6]) < 0.03, ds$value[3] < ds$value[2])
+stopifnot(abs(lags$correlation[5:6]) < 0.03, ds$value[2] < ds$value[1])
 
 bh <- read_table("mfpca_by_hour.csv")
-bh[, total := person + day + noise]
 sp <- read_table("split_half_by_hour.csv")
-range_days <- function(hours) range(c(bh[hour %in% hours, days_raw], sp[hour %in% hours, days_for_0.8]))
-expect(sprintf("by at most %s of the raw value", pct(max(abs(bh$person / bh$person_unsmoothed - 1)))),
-       sprintf("up to %s above the observed one", pct(max(bh[hour %in% 0:4, total / observed - 1]))),
-       sprintf("would have asked for up to %d days at night", max(bh$days_for_0.8)),
-       sprintf("ranged from %s at %02d:00 to %s at %02d:00", f2(min(bh$reliability_raw)), bh[which.min(reliability_raw), hour],
-               f2(max(bh$reliability_raw)), bh[which.max(reliability_raw), hour]),
+range_days <- function(hours) range(c(bh[hour %in% hours, days_for_0.8], sp[hour %in% hours, days_for_0.8]))
+expect(sprintf("ranged from %s at %02d:00 to %s at %02d:00", f2(min(bh$reliability)), bh[which.min(reliability), hour],
+               f2(max(bh$reliability)), bh[which.max(reliability), hour]),
        sprintf("%d to %d days are needed between 06:00 and 10:00, %d to %d in the afternoon and %d to %d between 00:00 and 05:00",
                range_days(6:9)[1], range_days(6:9)[2], range_days(12:17)[1], range_days(12:17)[2], range_days(0:4)[1], range_days(0:4)[2]),
        sprintf("up to %d at night", range_days(0:4)[2]),
        sprintf("reliability of %s to %s, so %d to %d days are needed in the morning and up to %d at night",
-               f2(min(bh$reliability_raw)), f2(max(bh$reliability_raw)), range_days(6:9)[1], range_days(6:9)[2], range_days(0:4)[2]),
+               f2(min(bh$reliability)), f2(max(bh$reliability)), range_days(6:9)[1], range_days(6:9)[2], range_days(0:4)[2]),
        sprintf("needs %d to %d days", range_days(6:9)[1], range_days(0:4)[2]))
-stopifnot(all(sp$days_for_0.8 - bh$days_raw >= 0), all(sp$days_for_0.8 - bh$days_raw <= 2), all(bh[!hour %in% 5:9, days_raw] > 7))
+stopifnot(all(sp$days_for_0.8 - bh$days_for_0.8 >= 0), all(sp$days_for_0.8 - bh$days_for_0.8 <= 2),
+          all(bh[!hour %in% 5:9, days_for_0.8] > 7), all(bh$reliability < icc[1]$icc))
 
 shapes <- unique(read_table("mfpca_shapes.csv")[, .(level, pc, fve)])
-expect(sprintf("(%s of the participant-level variance)", pct(shapes[level == "person" & pc == 1, fve])),
+expect(sprintf("(%s of the participant variance)", pct(shapes[level == "person" & pc == 1, fve])),
        sprintf("The second (%s)", pct(shapes[level == "person" & pc == 2, fve])),
        sprintf("the first component (%s)", pct(shapes[level == "day" & pc == 1, fve])),
        sprintf("the second (%s)", pct(shapes[level == "day" & pc == 2, fve])),
-       sprintf("explain only %s of the day-level variance", pct(sum(shapes[level == "day", fve]))))
+       sprintf("explain only %s of the day-to-day variance", pct(sum(shapes[level == "day", fve]))))
 
 pooled <- read_table("pooled_fpca.csv")
 expect(pct(pooled$value[1], 1), sprintf("first participant component was %s", f2(pooled$value[2])),
@@ -172,16 +173,16 @@ labels <- c("Main analysis", "Other valid-day rule", "At least 4 valid days", "2
             "Aged 20--39", "Aged 40--59", "Aged 60 and older")
 for (r in seq_len(nrow(sens))) {
   expect(sprintf("%s & %s & %.3f & %.3f & %.3f", labels[r], comma(sens$participants[r]), sens$icc_daily[r],
-                 sens$person[r], sens$mfpca_person[r]))
+                 sens$person[r], sens$moment_person[r]))
 }
 expect(sprintf("%s participants with %s days", comma(sens$participants[2]), comma(sens$days[2])),
-       sprintf("intraclass correlation was %.3f and the step 3 participant share %.3f", sens$icc_daily[2], sens$mfpca_person[2]),
+       sprintf("intraclass correlation was %.3f and the step 3 participant share %.3f", sens$icc_daily[2], sens$moment_person[2]),
        sprintf("intraclass correlations of %.3f and %.3f and step 3 participant shares of %.3f and %.3f",
-               sens$icc_daily[4], sens$icc_daily[5], sens$mfpca_person[4], sens$mfpca_person[5]))
+               sens$icc_daily[4], sens$icc_daily[5], sens$moment_person[4], sens$moment_person[5]))
 main_row <- sens[sample == "main analysis"]
 four <- sens[sample == "at least 4 valid days"]
-stopifnot(all(abs(unlist(four[, .(icc_daily, person, day, hour, mfpca_person, rho_w)]) -
-                  unlist(main_row[, .(icc_daily, person, day, hour, mfpca_person, rho_w)])) < 0.01),
+stopifnot(all(abs(unlist(four[, .(icc_daily, person, day, hour, moment_person, moment_day)]) -
+                  unlist(main_row[, .(icc_daily, person, day, hour, moment_person, moment_day)])) < 0.01),
           all(sens$days_for_0.8[1:5] == 3))
 
 ag <- read_table("age_groups.csv")
@@ -192,8 +193,8 @@ expect(sprintf("%s (95\\%% CI %s to %s) in adults aged 20 to 39", f2(a("daily IC
        sprintf("%s in those aged 40 to 59, and %s", f2(s_age("aged 40-59")$icc_daily), ci("daily ICC, 60 and older")),
        sprintf("a difference of %s", ci("daily ICC, older minus younger")),
        sprintf("needs %d days in the youngest group and %d in the oldest", s_age("aged 20-39")$days_for_0.8, s_age("aged 60 and older")$days_for_0.8),
-       sprintf("from %s to %s and %s, a difference of %s", f2(s_age("aged 20-39")$raw_person), f2(s_age("aged 40-59")$raw_person),
-               f2(s_age("aged 60 and older")$raw_person), ci("hourly participant share, older minus younger")),
+       sprintf("from %s to %s and %s, a difference of %s", f2(s_age("aged 20-39")$moment_person), f2(s_age("aged 40-59")$moment_person),
+               f2(s_age("aged 60 and older")$moment_person), ci("hourly participant share, older minus younger")),
        sprintf("from %s for daily totals in adults aged 20 to 39 to %s in those aged 60 or older",
                f2(s_age("aged 20-39")$icc_daily), f2(s_age("aged 60 and older")$icc_daily)),
        sprintf("two for adults aged 60 or older and four for those aged 20 to 39"))

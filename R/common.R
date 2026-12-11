@@ -9,7 +9,6 @@ MIN_AGE        <- 20
 FULL_DAYS      <- 2:8   # recording days 1 and 9 are partial
 MIN_WAKE_HOURS <- 10    # a valid day has at least 10 h of clean wake wear
 MIN_DAYS       <- 3     # a participant needs at least 3 valid days
-MIN_WORN       <- 30    # an hour is used if at least 30 of its minutes were worn
 SEED           <- 2026
 N_BOOT         <- 200
 N_CORES        <- if (.Platform$OS.type == "windows") 1 else max(1, parallel::detectCores() - 2)  # mclapply forks

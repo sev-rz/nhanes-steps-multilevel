@@ -39,18 +39,23 @@ days[, main_rule := in_scope & wake_min >= 60 * MIN_WAKE_HOURS]
 days[, koffman_rule := in_scope & worn_min >= 1368 & wake_min >= 420]   # first two conditions of Koffman et al.; the third needs MIMS
 
 
-## 3. Hour table for the adult full days ---------------------------------------
+## 3. Hour and half-hour tables for the adult full days ------------------------
+# A bin is used if at least half of its minutes were worn; its steps are scaled to the full bin.
 keep <- which(days$in_scope)
-hours <- rbindlist(lapply(0:23, function(h) {
-  cols <- h * 60 + 1:60
-  s <- S[keep, cols]
-  s[!worn[keep, cols]] <- NA
-  n <- rowSums(!is.na(s))
-  data.table(row = keep, hour = h, n_worn = n,
-             steps = ifelse(n >= MIN_WORN, rowSums(s, na.rm = TRUE) * 60 / n, NA))
-}))
-hours <- cbind(days[hours$row, .(SEQN, day, weekend)], hours[, .(hour, n_worn, steps)])
-hours <- hours[!is.na(steps)]
+bin_table <- function(width) {
+  bins <- rbindlist(lapply(seq_len(1440 / width) - 1, function(b) {
+    cols <- b * width + seq_len(width)
+    s <- S[keep, cols]
+    s[!worn[keep, cols]] <- NA
+    n <- rowSums(!is.na(s))
+    data.table(row = keep, bin = b, n_worn = n, steps = ifelse(n >= width / 2, rowSums(s, na.rm = TRUE) * width / n, NA))
+  }))
+  bins <- cbind(days[bins$row, .(SEQN, day, weekend)], bins[, .(bin, n_worn, steps)])
+  bins[!is.na(steps)]
+}
+hours <- bin_table(60)
+setnames(hours, "bin", "hour")
+halfhours <- bin_table(30)
 
 
 ## 4. Checks of the minute files -----------------------------------------------
@@ -84,3 +89,4 @@ print(flow)
 save_table(flow, "sample_flow.csv")
 save_data(days, "days")
 save_data(hours, "hours")
+save_data(halfhours, "halfhours")

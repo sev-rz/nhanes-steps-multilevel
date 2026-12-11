@@ -13,13 +13,12 @@ summarise_sample <- function(d) {
   daily <- fit_daily(d)
   v <- fit_three_level(h)
   residual <- v[c("person", "day", "hour")] / sum(v[c("person", "day", "hour")])
-  f <- fit_mfpca(profile_matrix(h))
-  lv <- c(mean(f$person_t), mean(f$day_t), f$noise) / sum(mean(f$person_t), mean(f$day_t), f$noise)
+  m <- moment_mfpca(profile_matrix(h))
   data.table(participants = uniqueN(d$SEQN), days = nrow(d),
              icc_daily = daily["icc"], days_for_0.8 = days_needed(daily["icc"], 0.8),
              rhythm = v["rhythm"] / sum(v), person = residual["person"], day = residual["day"],
-             hour = residual["hour"], mfpca_person = lv[1], mfpca_day = lv[2], mfpca_noise = lv[3],
-             rho_w = f$rho_w, raw_person = raw_participant_share(profile_matrix(h)))
+             hour = residual["hour"], moment_person = m$shares[["participant"]], moment_day = m$shares[["day"]],
+             moment_within = m$shares[["within_day"]])
 }
 
 hours_of <- function(d) {
@@ -71,8 +70,8 @@ boot <- do.call(rbind, parallel::mclapply(seq_len(N_BOOT), function(b) {
 }, mc.cores = N_CORES))
 stopifnot(nrow(boot) == N_BOOT)
 colnames(boot) <- c("icc_young", "raw_young", "icc_old", "raw_old")
-est_young <- unlist(sensitivity[sample == "aged 20-39", .(icc_daily, raw_person)])
-est_old   <- unlist(sensitivity[sample == "aged 60 and older", .(icc_daily, raw_person)])
+est_young <- unlist(sensitivity[sample == "aged 20-39", .(icc_daily, moment_person)])
+est_old   <- unlist(sensitivity[sample == "aged 60 and older", .(icc_daily, moment_person)])
 q <- function(x) quantile(x, c(0.025, 0.975))
 age_groups <- data.table(
   quantity = c("daily ICC, 20-39", "daily ICC, 60 and older", "daily ICC, older minus younger",

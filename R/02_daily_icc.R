@@ -5,7 +5,8 @@
 source("R/common.R")
 source("R/models.R")
 
-SPLIT_DAYS <- 3   # the first 3 valid days against the next 3, in date order
+SPLIT_DAYS      <- 3     # the first 3 valid days against the next 3, in date order
+N_RANDOM_SPLITS <- 200   # random splits of days for the second version of the check
 DAYS_SHOWN <- 1:14
 
 
@@ -105,6 +106,25 @@ split_check <- data.table(participants = sh[["participants"]], days_each = SPLIT
                           gap_lo = quantile(boot[, "gap"], 0.025), gap_hi = quantile(boot[, "gap"], 0.975))
 print_rounded(split_check)
 save_table(split_check, "split_half.csv")
+
+# The same check with random splits of days, as in the example course project: 6 random valid days per
+# participant, 3 against 3, repeated; the prediction uses the ICC of all valid days of the same participants.
+d6 <- dd[n_valid >= 2 * SPLIT_DAYS]
+random_split <- function(b) {
+  set.seed(SEED + b)
+  d <- copy(d6)[, u := runif(.N)]
+  setorder(d, SEQN, u)
+  d[, order := seq_len(.N), by = SEQN]
+  d[, resid := steps_k - est[["weekend"]] * weekend]
+  h <- d[order <= 2 * SPLIT_DAYS, .(first = mean(resid[order <= SPLIT_DAYS]), second = mean(resid[order > SPLIT_DAYS])), by = SEQN]
+  cor(h$first, h$second)
+}
+draws <- sapply(seq_len(N_RANDOM_SPLITS), random_split)
+split_random <- data.table(participants = uniqueN(d6$SEQN), observed = tanh(mean(atanh(draws))),
+                           lo = quantile(draws, 0.025), hi = quantile(draws, 0.975),
+                           predicted = spearman_brown(fit_daily(d6)[["icc"]], SPLIT_DAYS))
+print_rounded(split_random)
+save_table(split_random, "split_half_random.csv")
 
 # Why days are not exchangeable: correlation between two of the first 6 valid days of the same participant,
 # by their distance in valid-day order and by whether they are weekdays or weekend days.
