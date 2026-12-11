@@ -26,15 +26,6 @@ by_hour[, person_share := person / (person + day + noise)]
 by_hour[, icc := person / (person + day)]
 by_hour[, days_for_0.8 := days_needed(person_share, 0.8)]   # days to average for one hour of the day
 
-# Without smoothing: products of residuals from two different days of the same participant estimate the
-# participant covariance K_B (Di et al. 2009). Each participant with at least 2 days counts once.
-pair_covariance <- function(Y, id) {
-  s <- rowsum(Y, id)
-  n <- as.vector(rowsum(rep(1, length(id)), id))
-  w <- ifelse(n >= 2, 1 / (n * (n - 1)), 0) / sum(n >= 2)
-  w_day <- w[match(id, as.numeric(rownames(s)))]
-  crossprod(s * sqrt(w)) - crossprod(Y * sqrt(w_day))
-}
 K_B_raw <- pair_covariance(p$Y, p$id)
 by_hour[, person_unsmoothed := diag(K_B_raw)]
 # Reliability of one day's value at each hour without smoothing or a constant noise variance:

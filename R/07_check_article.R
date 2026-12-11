@@ -176,7 +176,8 @@ expect(pct(pooled$value[1], 1), sprintf("first participant component was %s", f2
 
 ## 5. Sensitivity --------------------------------------------------------------
 sens <- read_table("sensitivity.csv")
-labels <- c("Main analysis", "Other valid-day rule", "At least 4 valid days", "2011--2012 only", "2013--2014 only")
+labels <- c("Main analysis", "Other valid-day rule", "At least 4 valid days", "2011--2012 only", "2013--2014 only",
+            "Aged 20--39", "Aged 40--59", "Aged 60 and older")
 for (r in seq_len(nrow(sens))) {
   expect(sprintf("%s & %s & %.3f & %.3f & %.3f", labels[r], comma(sens$participants[r]), sens$icc_daily[r],
                  sens$person[r], sens$mfpca_person[r]))
@@ -189,7 +190,23 @@ main_row <- sens[sample == "main analysis"]
 four <- sens[sample == "at least 4 valid days"]
 stopifnot(all(abs(unlist(four[, .(icc_daily, person, day, hour, mfpca_person, rho_w)]) -
                   unlist(main_row[, .(icc_daily, person, day, hour, mfpca_person, rho_w)])) < 0.01),
-          all(sens$days_for_0.8 == 3))
+          all(sens$days_for_0.8[1:5] == 3))
+
+ag <- read_table("age_groups.csv")
+a <- function(q) ag[quantity == q]
+ci <- function(q) sprintf("%s (%s to %s)", f2(a(q)$estimate), f2(a(q)$lo), f2(a(q)$hi))
+s_age <- function(x) sens[sample == x]
+expect(sprintf("%s (95\\%% CI %s to %s) in adults aged 20 to 39", f2(a("daily ICC, 20-39")$estimate), f2(a("daily ICC, 20-39")$lo), f2(a("daily ICC, 20-39")$hi)),
+       sprintf("%s in those aged 40 to 59, and %s", f2(s_age("aged 40-59")$icc_daily), ci("daily ICC, 60 and older")),
+       sprintf("a difference of %s", ci("daily ICC, older minus younger")),
+       sprintf("needs %d days in the youngest group and %d in the oldest", s_age("aged 20-39")$days_for_0.8, s_age("aged 60 and older")$days_for_0.8),
+       sprintf("from %s to %s and %s, a difference of %s", f2(s_age("aged 20-39")$raw_person), f2(s_age("aged 40-59")$raw_person),
+               f2(s_age("aged 60 and older")$raw_person), ci("hourly participant share, older minus younger")),
+       sprintf("from %s for daily totals in adults aged 20 to 39 to %s in those aged 60 or older",
+               f2(s_age("aged 20-39")$icc_daily), f2(s_age("aged 60 and older")$icc_daily)),
+       sprintf("two for adults aged 60 or older and four for those aged 20 to 39"))
+stopifnot(s_age("aged 60 and older")$days_for_0.8 == 2, s_age("aged 20-39")$days_for_0.8 == 4, a("daily ICC, older minus younger")$lo > 0,
+          a("hourly participant share, older minus younger")$lo > 0, all(diff(sens[6:8, icc_daily]) > 0))
 
 
 ## 6. Report -------------------------------------------------------------------

@@ -11,10 +11,24 @@ sample: other valid-day rule
 sample: at least 4 valid days 
 sample: 2011-2012 cycle only 
 sample: 2013-2014 cycle only 
-                  sample participants  days icc_daily days_for_0.8 rhythm person   day  hour mfpca_person mfpca_day mfpca_noise rho_w
-                  <char>        <num> <num>     <num>        <num>  <num>  <num> <num> <num>        <num>     <num>       <num> <num>
-1:         main analysis         6686 43456     0.615            3  0.368  0.126 0.020 0.854        0.339     0.412       0.249 0.451
-2:  other valid-day rule         6272 39871     0.623            3  0.364  0.129 0.020 0.851        0.342     0.398       0.260 0.462
-3: at least 4 valid days         6516 42946     0.615            3  0.368  0.124 0.019 0.856        0.339     0.413       0.249 0.451
-4:  2011-2012 cycle only         2246 14584     0.605            3  0.367  0.121 0.019 0.860        0.335     0.416       0.248 0.446
-5:  2013-2014 cycle only         4440 28872     0.620            3  0.368  0.129 0.020 0.852        0.340     0.398       0.262 0.461
+sample: aged 20-39 
+sample: aged 40-59 
+sample: aged 60 and older 
+                  sample participants  days icc_daily days_for_0.8 rhythm person   day  hour mfpca_person mfpca_day mfpca_noise rho_w raw_person
+                  <char>        <num> <num>     <num>        <num>  <num>  <num> <num> <num>        <num>     <num>       <num> <num>      <num>
+1:         main analysis         6686 43456     0.615            3  0.368  0.126 0.020 0.854        0.339     0.412       0.249 0.451      0.351
+2:  other valid-day rule         6272 39871     0.623            3  0.364  0.129 0.020 0.851        0.342     0.398       0.260 0.462      0.353
+3: at least 4 valid days         6516 42946     0.615            3  0.368  0.124 0.019 0.856        0.339     0.413       0.249 0.451      0.351
+4:  2011-2012 cycle only         2246 14584     0.605            3  0.367  0.121 0.019 0.860        0.335     0.416       0.248 0.446      0.348
+5:  2013-2014 cycle only         4440 28872     0.620            3  0.368  0.129 0.020 0.852        0.340     0.398       0.262 0.461      0.352
+6:            aged 20-39         2183 13943     0.534            4  0.377  0.061 0.029 0.910        0.278     0.489       0.233 0.362      0.288
+7:            aged 40-59         2310 15060     0.578            3  0.414  0.091 0.024 0.885        0.309     0.458       0.233 0.403      0.318
+8:     aged 60 and older         2193 14453     0.678            2  0.349  0.169 0.009 0.822        0.356     0.331       0.313 0.518      0.377
+                                        quantity estimate    lo    hi
+                                          <char>    <num> <num> <num>
+1:                              daily ICC, 20-39    0.534 0.508 0.554
+2:                       daily ICC, 60 and older    0.678 0.651 0.699
+3:                daily ICC, older minus younger    0.144 0.112 0.181
+4:               hourly participant share, 20-39    0.288 0.279 0.298
+5:        hourly participant share, 60 and older    0.377 0.366 0.386
+6: hourly participant share, older minus younger    0.089 0.075 0.102

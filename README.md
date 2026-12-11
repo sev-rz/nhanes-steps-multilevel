@@ -24,7 +24,7 @@ All code is in R. The report is `article/article.pdf`.
 | `R/02_daily_icc.R`        | Step 1: sample description, ICC of daily steps with a bootstrap, split-half validation, reliability curve     |
 | `R/03_three_level.R`      | Step 2: participant, day and hour variance of log hourly steps with a bootstrap                               |
 | `R/04_mfpca.R`            | Step 3: MFPCA by hour, bootstrap, eigenfunctions, pooled FPCA baseline, smoothing sensitivity, raw-moment checks, hourly split-half validation |
-| `R/05_sensitivity.R`      | The three steps under another valid-day rule, with at least 4 valid days, and in each survey cycle            |
+| `R/05_sensitivity.R`      | The three steps under another valid-day rule, with at least 4 valid days, in each survey cycle and in three age groups |
 | `R/06_figures.R`          | Figures 1 and 2 and supplementary figures S1 to S3, drawn with base R graphics                                |
 | `R/07_check_article.R`    | Checks that the numbers quoted in the article are the numbers in the result tables, after rounding           |
 | `R/run_all.R`             | Runs everything in order                                                                                      |
