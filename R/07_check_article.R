@@ -136,7 +136,6 @@ expect(sprintf("Two weekdays of the same participant correlated at %s, but a wee
        sprintf("from %s for adjacent valid days to %s for days five valid days apart", f2(g("lag 1")), f2(g("lag 5"))),
        sprintf("the covariance of the participant deviations was %s of their variance", f2(ds$value[1])),
        sprintf("the same ratio was %s", f2(ds$value[2])),
-       sprintf("(%s one hour apart, close to zero beyond four hours)", f2(lags$correlation[1])),
        sprintf("correlated at %s between hours one hour apart, %s two hours apart and %s four hours apart",
                f2(lags$correlation[1]), f2(lags$correlation[2]), f2(lags$correlation[4])))
 stopifnot(abs(lags$correlation[5:6]) < 0.03, ds$value[2] < ds$value[1])
@@ -176,9 +175,9 @@ for (r in seq_len(nrow(sens))) {
                  sens$person[r], sens$moment_person[r]))
 }
 expect(sprintf("%s participants with %s days", comma(sens$participants[2]), comma(sens$days[2])),
-       sprintf("intraclass correlation was %.3f and the step 3 participant share %.3f", sens$icc_daily[2], sens$moment_person[2]),
-       sprintf("intraclass correlations of %.3f and %.3f and step 3 participant shares of %.3f and %.3f",
-               sens$icc_daily[4], sens$icc_daily[5], sens$moment_person[4], sens$moment_person[5]))
+       sprintf("the intraclass correlation ranged from %.3f to %.3f and the step 3 participant share from %.3f to %.3f",
+               min(sens$icc_daily[2:5]), max(sens$icc_daily[2:5]), min(sens$moment_person[2:5]), max(sens$moment_person[2:5])),
+       sprintf("only about a third of the rest (%s)", pct(sens$moment_person[1])))
 main_row <- sens[sample == "main analysis"]
 four <- sens[sample == "at least 4 valid days"]
 stopifnot(all(abs(unlist(four[, .(icc_daily, person, day, hour, moment_person, moment_day)]) -
