@@ -115,11 +115,11 @@ expect(pci(l("^person")$share, l("^person")$lo, l("^person")$hi), pci(l("^day")$
 
 kn <- read_table("mfpca_knots.csv")
 k <- function(n) kn[knots == n]
-expect(sprintf("with 8 and 16 knots %s and %s, while the day share moved from %s to %s, the noise share from %s to %s and $\\rho_W$ from %s to %s",
-               pct(k(8)$person), pct(k(16)$person), pct(k(8)$day), pct(k(16)$day), pct(k(8)$noise), pct(k(16)$noise),
-               f2(k(8)$rho_w), f2(k(16)$rho_w)),
-       sprintf("(%.0f to %s with other smoothing", 100 * k(8)$person, pct(k(16)$person)),
-       sprintf("Our $\\rho_W$ ranged from %s to %s", f2(k(16)$rho_w), f2(k(8)$rho_w)))
+expect(sprintf("with 6 to 16 knots %s to %s, while the day share moved from %s to %s, the noise share from %s to %s and $\\rho_W$ from %s to %s",
+               pct(k(6)$person), pct(k(16)$person), pct(k(6)$day), pct(k(16)$day), pct(k(6)$noise), pct(k(16)$noise),
+               f2(k(6)$rho_w), f2(k(16)$rho_w)),
+       sprintf("(%.0f to %s with other smoothing", 100 * k(6)$person, pct(k(16)$person)),
+       sprintf("Our $\\rho_W$ ranged from %s to %s", f2(k(16)$rho_w), f2(k(6)$rho_w)))
 for (n in kn$knots) expect(sprintf("%d%s & %.3f & %.3f & %.3f & %.3f", n, if (n == 12) " (main)" else "",
                                     k(n)$person, k(n)$day, k(n)$noise, k(n)$rho_w))
 

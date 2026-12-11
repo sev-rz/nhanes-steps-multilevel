@@ -3,7 +3,7 @@
 library(lme4)
 library(refund)
 
-MFPCA_KNOTS <- 12   # FACE needs fewer knots than the 24 hourly points; 04_mfpca.R checks 8 and 16
+MFPCA_KNOTS <- 12   # FACE needs fewer knots than the 24 hourly points; 04_mfpca.R checks 6, 8 and 16
 
 
 # Step 1: random intercept for the participant on daily total steps (thousands).

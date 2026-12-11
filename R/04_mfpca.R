@@ -6,7 +6,7 @@ source("R/common.R")
 source("R/models.R")
 
 N_SHAPES    <- 3          # eigenfunctions shown at each level
-KNOTS_CHECK <- c(8, 12, 16)
+KNOTS_CHECK <- c(6, 8, 12, 16)   # 6 = a quarter of the 24 points (Ruppert 2002)
 
 
 ## 1. Data ---------------------------------------------------------------------

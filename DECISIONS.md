@@ -23,7 +23,7 @@ Each choice of the analysis, the source that supports it, and whether it is a st
 | Step 1 | Random intercept for daily totals; ICC; Spearman-Brown for days needed | Course (week 5: ICC, shrinkage weight); Matthews et al. 2002; Shrout and Fleiss 1979 | Standard |
 | Step 2 | Participant and day random intercepts for hourly steps (lme4) | Course (nested random intercepts); Bates et al. 2015 | Standard |
 | Step 3 | Multilevel FPCA with `refund::mfpca.face` | Course (week 5: MFPCA); Di et al. 2009; Cui et al. 2023 (fast version, NHANES) | Standard |
-| Smoothing in step 3 | Penalized splines with 12 knots; penalty chosen by the package | Xiao et al. 2016 (FACE smoother); Ruppert 2002 (penalized splines) | **Our choice of 12.** The package default (35) needs more points than 24, and Ruppert's rule would give 6. We report 8, 12 and 16 knots. |
+| Smoothing in step 3 | Penalized splines with 12 knots; penalty chosen by the package | Xiao et al. 2016 (FACE smoother); Ruppert 2002 (penalized splines) | **Our choice of 12.** The package default (35) needs more points than 24, and Ruppert's rule gives 6. We report 6, 8, 12 and 16 knots. |
 | Participant share without smoothing | Products of residuals from two different days of the same participant | Di et al. 2009 (method of moments) | Standard |
 | Baseline for step 3 | Ordinary FPCA of all days pooled | Course (pooled FPCA mixes the levels) | Standard |
 | Definition of "within a day" | Residual after the shared rhythm and the participant and day deviations | Matches the noise term of Di et al. 2009 and Cui et al. 2023 | Our convention, stated in Section 4.1 |

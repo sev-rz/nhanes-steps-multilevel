@@ -61,9 +61,10 @@ Loading required package: Matrix
 6:    |cos| pooled PC2 vs day PC2 0.730
    knots person   day noise noise_variance rho_w
    <num>  <num> <num> <num>          <num> <num>
-1:     8  0.318 0.329 0.353          1.123 0.492
-2:    12  0.339 0.412 0.249          0.775 0.451
-3:    16  0.339 0.530 0.131          0.405 0.390
+1:     6  0.299 0.292 0.409          1.315 0.505
+2:     8  0.318 0.329 0.353          1.123 0.492
+3:    12  0.339 0.412 0.249          0.775 0.451
+4:    16  0.339 0.530 0.131          0.405 0.390
    lag_hours correlation
        <num>       <num>
 1:         1       0.292
