@@ -84,7 +84,21 @@ Y_{ijh} = \mu_{w(ij)}(h) + B_i(h) + U_{ij}(h) + \varepsilon_{ijh},
 \end{equation}
 where $\mu_w(h)$ is the mean profile over the day for weekdays ($w=0$) or weekend days ($w=1$), $B_i(h)$ is the deviation of participant $i$, $U_{ij}(h)$ is the deviation of day $j$ from that participant's usual profile, and $\varepsilon_{ijh}$ is what is left in hour $h$. The three random terms have mean zero and are independent of each other.
 
-The shared rhythm $\mu_w(h)$ is a fixed effect and not a source of differences between measurements of the same kind, since every participant and day shares it. We define within-day variation as $\varepsilon_{ijh}$, the hour-to-hour deviation that remains after the shared rhythm and the participant and day deviations. This is our convention. In the functional models it corresponds to the noise term \cite{di2009,cui2023}, while the day deviation $U_{ij}(h)$ is itself variation within a day that is specific to that day. In the broader sense used for glucose monitoring \cite{rodbard2009b}, within-day variability would also include the shared rhythm and the shape of $B_i(h)$ and $U_{ij}(h)$ over the day, so we report all components separately. At hourly resolution, the boundary between $U_{ij}(h)$ and $\varepsilon_{ijh}$ depends on how smooth $U_{ij}$ is assumed to be (Section~\ref{sec:mfpca}).
+The shared rhythm $\mu_w(h)$ is a fixed effect and not a source of differences between measurements of the same kind, since every participant and day shares it. We define within-day variation as $\varepsilon_{ijh}$, the hour-to-hour deviation that remains after the shared rhythm and the participant and day deviations. This is our convention. In the functional models it corresponds to the noise term \cite{di2009,cui2023}, while the day deviation $U_{ij}(h)$ is itself variation within a day that is specific to that day. In the broader sense used for glucose monitoring \cite{rodbard2009b}, within-day variability would also include the shared rhythm and the shape of $B_i(h)$ and $U_{ij}(h)$ over the day, so we report all components separately. At hourly resolution, the boundary between $U_{ij}(h)$ and $\varepsilon_{ijh}$ depends on how smooth $U_{ij}$ is assumed to be (Section~\ref{sec:mfpca}). Table~\ref{tab:estimands} lists what each step estimates.
+
+\begin{table}[t]
+\caption{What each step estimates. Steps 2 and 3 decompose the log hourly steps around the shared rhythm $\mu_w(h)$.}\label{tab:estimands}
+\tabsf
+\begin{tabularx}{\columnwidth}{lL}
+\toprule
+Step & Estimand \\
+\midrule
+1 & Intraclass correlation $\rho=\sigma_b^2/(\sigma_b^2+\sigma_e^2)$ of daily total steps, and the reliability $R_D$ of the mean of $D$ days \\
+2 & Shares of $\sigma_b^2$, $\sigma_u^2$ and $\sigma_\varepsilon^2$ in the variance around the rhythm, and the share of the rhythm in the total variance \\
+3 & Share of the participant level, the mean of $K_B(h,h)$ over hours, in the variance around the rhythm; the split of the rest between $K_W(h,h)$ and $\sigma_\varepsilon^2$, which depends on the smoothing; and the reliability of one day at hour $h$, $K_B(h,h)/\mathrm{Var}(Y_{ijh})$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Step 1: random intercept for daily totals}
 For the daily total $S_{ij}$ in thousands of steps, the baseline model is
@@ -156,7 +170,7 @@ Participant / (participant + day) & 0.61 & -- & 0.87 & 0.45 [0.44, 0.47] \\
 \subsection{Hourly steps with participant and day intercepts}
 \begin{figure*}[t]\centering
 \includegraphics[width=0.72\textwidth]{../figures/fig1_shares.pdf}
-\caption{Shares of variance in the three steps. Step 1 decomposes daily totals and has no within-day part. Steps 2 and 3 decompose log hourly steps after removing the shared weekday or weekend rhythm, which explains a further 37\% of the total variance. In step 2 the within-day part is the hour-to-hour residual. In step 3 it is the noise left after the participant and day curves, with 12 knots; its split from the day level depends on the smoothing (Table~3).}\label{fig:shares}
+\caption{Shares of variance in the three steps. Step 1 decomposes daily totals and has no within-day part. Steps 2 and 3 decompose log hourly steps after removing the shared weekday or weekend rhythm, which explains a further 37\% of the total variance. In step 2 the within-day part is the hour-to-hour residual. In step 3 it is the noise left after the participant and day curves, with 12 knots; its split from the day level depends on the smoothing (Table~\ref{tab:sens}).}\label{fig:shares}
 \end{figure*}
 
 At the hourly scale, the model used 1,016,784 hours. The shared rhythm explained 37\% of the total variance of log hourly steps (95\% CI 36\% to 37\%), with low activity at night, a steep rise between 05:00 and 08:00, and a later rise on weekend mornings (\figref{1}c). Of the variance around the rhythm, the participant intercept took 13\% (12\% to 13\%), the day intercept 2\% (2\% to 2\%) and the hour-to-hour residual 85\% (85\% to 86\%) (Table~\ref{tab:shares} and Fig.~\ref{fig:shares}). Read literally, this model says that days of the same person hardly differ and that almost all variation is noise within the day. Since daily totals do vary from day to day, this reading is suspect, and step 3 shows why.
