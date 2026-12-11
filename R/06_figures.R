@@ -6,7 +6,7 @@ source("R/common.R")
 FIG_DIR    <- "figures"
 FONT       <- "Avenir Next"
 LEVEL_COL  <- c(person = "#1F6F5C", day = "#D9822B", within = "grey60")
-LEVEL_NAME <- c(person = "Participant", day = "Day within participant", within = "Within day")
+LEVEL_NAME <- c(person = "Participant", day = "Between days", within = "Within day")
 HOURS      <- 0:23 + 0.5   # an hour is drawn at its middle
 
 dir.create(FIG_DIR, showWarnings = FALSE)
@@ -100,16 +100,18 @@ hour_plot(c(0, 1.3 * max(by_hour$observed)), "Variance of log(1 + steps per hour
 lines(HOURS, by_hour$observed, lwd = 1)
 lines(HOURS, by_hour$person, col = LEVEL_COL["person"], lwd = 1.5)
 lines(HOURS, by_hour$within_person, col = LEVEL_COL["day"], lwd = 1.5, lty = 2)
-legend("topright", c("total", "participant", "within participant"), col = c("black", LEVEL_COL[c("person", "day")]),
+legend("topright", c("total", "participant", "day to day"), col = c("black", LEVEL_COL[c("person", "day")]),
        lty = c(1, 1, 2), lwd = c(1, 1.5, 1.5), bty = "n", cex = 0.85)
 panel_title("a", "Variance by hour")
 
 split_hour <- read_table("split_half_by_hour.csv")
-hour_plot(c(0, 0.6), "Reliability of one day's value")
+hour_plot(c(0, 0.7), "Reliability of one day's value")
 band(HOURS, by_hour$reliability_lo, by_hour$reliability_hi)
+abline(h = icc$icc, lty = 3, col = "grey40")   # one day's total steps, step 1
+text(0.3, icc$icc, "one day's total (step 1)", adj = c(0, -0.5), cex = 0.85, col = "grey30")
 lines(HOURS, by_hour$reliability, lwd = 1.5)
 points(HOURS, split_hour$one_day, pch = 16, cex = 0.7)
-legend("bottomright", c("participant variance / total variance", "first 3 vs next 3 days"),
+legend("bottomright", c("participant variance / total variance", "split-half: first 3 vs next 3 days"),
        lty = c(1, NA), pch = c(NA, 16), lwd = c(1.5, NA), bty = "n", cex = 0.85)
 panel_title("b", "Reliability of one day by hour")
 close_figure()
