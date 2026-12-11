@@ -1,0 +1,17 @@
+
+Attaching package: ‘data.table’
+
+The following object is masked from ‘package:base’:
+
+    %notin%
+
+Loading required package: Matrix
+     hours zero_share missing_share
+     <int>      <num>         <num>
+1: 1016784  0.2861316    0.02508284
+   component variance share share_lo share_hi share_without_rhythm lo_without_rhythm hi_without_rhythm
+      <char>    <num> <num>    <num>    <num>                <num>             <num>             <num>
+1:    person    0.388 0.080    0.077    0.083                0.126             0.122             0.130
+2:       day    0.060 0.012    0.012    0.013                0.020             0.018             0.021
+3:      hour    2.631 0.540    0.535    0.547                0.854             0.850             0.858
+4:    rhythm    1.789 0.368    0.360    0.373                   NA                NA                NA

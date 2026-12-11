@@ -1,0 +1,273 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\input{style}
+\usepackage{amsmath}
+\newcommand{\HeadLeft}{Rakhmon-Zoda}
+\newcommand{\HeadRight}{Participants, days and hours in wrist step counts}
+\newcommand{\FootLeft}{Statistical Methods for Digital Health \textperiodcentered{} MBZUAI \textperiodcentered{} Course project M8 \textperiodcentered{} 2026}
+
+\begin{document}
+\twocolumn[{%
+\thispagestyle{firstpage}
+\banner{RESEARCH ARTICLE \textperiodcentered{} STATISTICAL METHODS}{Statistical Methods for Digital Health \textperiodcentered{} Course project M8}
+{\centering\sffamily\bfseries\fontsize{17}{21}\selectfont Between participants, between days, within a day: a multilevel decomposition of wrist step counts in NHANES 2011--2014\par}
+\vspace{8pt}
+{\centering\sffamily\normalsize Sevinch Rakhmon-Zoda\textsuperscript{1}\par}
+\vspace{2pt}
+{\centering\sffamily\footnotesize\color{rulegrey}\textsuperscript{1}Mohamed bin Zayed University of Artificial Intelligence, Abu Dhabi, United Arab Emirates\par}
+\vspace{9pt}
+\begin{abstractbox}
+\abshead{Abstract.} Wrist accelerometers record steps minute by minute for a week, yet most analyses reduce this record to the mean number of steps per day. Such a summary measures a person well only if stable differences between people dominate the variance of the measurement. We asked how the variance of step counts divides between participants, between days of the same participant and within a day, using 43,456 valid days from 6,686 adults in NHANES 2011--2014 with minute-level steps from the ADEPT algorithm. Three methods of increasing detail were applied to the same sample: a random-intercept model for daily totals, a model with participant and day intercepts for log hourly steps, and multilevel functional principal component analysis (MFPCA) of the 24-hour profile. For daily totals, 61\% of the variance lay between participants (intraclass correlation 0.61, 95\% CI 0.60 to 0.63), so three days give a reliability of 0.8. A split-half check found the correlation of two 3-day means slightly below its prediction (0.81 against 0.84), because days are not fully exchangeable. At the hourly scale, the daily rhythm shared by all participants explained 37\% of the variance. Of the remaining variance, the intercept model placed 13\% between participants, 2\% between days and 85\% within the day. MFPCA placed 34\% at the participant level (32 to 34\% with other smoothing, 35\% without smoothing) and divided the rest between the day level and hour-to-hour noise in proportions that depended on the smoothing (41\% and 25\% in the main fit). Deviations of a day from the participant's usual profile were correlated only over a few hours (0.29 one hour apart, close to zero beyond four hours), which is why a whole-day intercept could not hold them. One day measured a participant's activity at a given hour with a reliability of 0.26 to 0.43, so 6 to 7 days are needed in the morning and up to 12 at night. These results held under another valid-day rule and in each survey cycle.
+
+\vspace{3pt}
+{\sffamily\footnotesize\textbf{Keywords:} accelerometry; step counts; NHANES; intraclass correlation; variance components; multilevel functional principal component analysis; reliability; digital health}
+\end{abstractbox}
+\vspace{10pt}
+}]
+
+\section{Introduction}
+
+In the 2011--2014 cycles of the National Health and Nutrition Examination Survey (NHANES), participants were asked to wear an ActiGraph GT3X+ on the non-dominant wrist at all times for seven consecutive days, and the device recorded acceleration at 80\,Hz \cite{koffman2025}. Step counts are among the easiest summaries of such data to communicate, and minute-level steps are now available for the survey from several algorithms \cite{koffman2025}. Most analyses then reduce the record to one number per person, typically the mean number of steps per valid day, and relate such summaries to health outcomes such as mortality \cite{koffman2025,smirnova2020}. This summary assumes that a week of monitoring captures a stable personal level and that the differences between days are noise around it.
+
+Whether this assumption holds is a question about variance components. If most of the variance of a daily measurement lies between people, a few days measure a person well. If most of it lies between days of the same person, a week is a noisy measurement, and associations estimated from it are attenuated. The answer also depends on what is measured from a day. A day of wearable data is a curve over 24 hours and not a single number, so two people with the same daily total can differ in when they are active, and the same person can be active at different times on different days. The question of this course project (M8) therefore has three levels: participants, days within a participant, and time within a day.
+
+In this paper, we answer this question for wrist step counts in 6,686 adults of NHANES 2011--2014. We use three methods from the course, ordered from the simplest to the most detailed, and apply all three to the same sample: a random-intercept model for daily totals, a model with participant and day intercepts for hourly steps, and multilevel functional principal component analysis (MFPCA) of the 24-hour profile \cite{di2009,cui2023}. Based on earlier reliability studies \cite{matthews2002}, we expected about 60\% of the variance of daily totals to lie between participants, and a smaller participant share for single hours, where short bouts of activity vary from day to day. The main contributions of this paper are as follows:
+\begin{enumerate}
+\item We estimate how the variance of step counts divides between participants, days and hours, at the daily and at the hourly scale, and we separate the daily rhythm shared by all participants from the variation around it.
+\item We show that a model with participant and day intercepts and MFPCA give very different answers about the day level, and we trace the difference to day-specific deviations that last only a few hours.
+\item We translate the variance shares into monitoring requirements, for the daily volume of steps and for activity at each hour of the day.
+\end{enumerate}
+
+\section{Related work}
+
+The number of monitoring days needed for a reliable activity measure has been studied with random-effects models for a long time. Matthews et al.\ \cite{matthews2002} followed 92 adults with an accelerometer for up to 21 days and decomposed daily activity counts into subject, day of the week and residual components. Differences between subjects accounted for 55 to 60\% of the variance, differences within subjects for 30 to 45\%, and the day of the week for 1 to 8\%, so 3 to 4 days gave a reliability of 0.8 for activity counts. Like most reliability studies, this analysis treats a day as one number. For NHANES 2011--2014, Koffman et al.\ \cite{koffman2025} compared five step-counting algorithms on the same wrist data and found that their daily step counts were highly correlated but differed widely in level, with ADEPT giving the lowest counts.
+
+Functional data analysis treats each day as a curve. Di et al.\ \cite{di2009} introduced MFPCA, which splits the variation of repeated curves into a subject level and a within-subject level, each with its own principal components. Goldsmith et al.\ \cite{goldsmith2015} applied this decomposition to binary active and inactive profiles of nearly 600 participants over five days, and Xiao et al.\ \cite{xiao2015} separated a systematic circadian pattern, modeled as a mean depending on time of day, age and sex, from random subject and day deviations around it. Cui et al.\ \cite{cui2023} made MFPCA fast enough for NHANES: for minute-level hip-worn activity counts from NHANES 2003--2006, the subject level explained 36\% of the variance of the two random levels. Méndez-Civieta et al.\ \cite{mendez2026} extended the decomposition to quantiles and found that day-to-day variability dominated sedentary periods while differences between participants grew in vigorous activity. The course textbook covers these models with R code \cite{crainiceanu2024}, and distributional representations offer a different view of the same data, in which the timing of activity is ignored \cite{matabuena2023}.
+
+The phrase ``within-day variability'' has two meanings in the literature. In the analysis of continuous glucose monitoring, Rodbard splits the total standard deviation into within-day variability, between-day variability and their interaction \cite{rodbard2009a}, and he counts the variation of the glucose profile averaged over several days across time points as one more component of variability \cite{rodbard2009b}. In the multilevel functional models above, the mean curve over the day is a fixed effect that is removed before the variance is decomposed \cite{xiao2015,cui2023}. Their noise term is treated as measurement error \cite{di2009}, and Cui et al.\ read the day-level eigenfunctions as within-subject behavior \cite{cui2023}. In actigraphy, nonparametric measures such as interdaily stability and intradaily variability describe the stability and the fragmentation of a person's 24-hour rest--activity rhythm \cite{vansomeren1999,huang2002}. None of these papers defines within-day variation in the sense of the M8 question, so we state our own convention (Section~\ref{sec:within}).
+
+\section{Data: NHANES 2011--2014 step counts}
+
+\subsection{Participants and step counts}
+We used the minute-level step counts provided for the course, which were estimated with the ADEPT algorithm from the raw wrist accelerometry \cite{koffman2025}. The file contains one row per participant and recording day, with steps for each of the 1,440 clock minutes, for 11,437 participants: all 7,776 participants of 2013--2014 with accelerometry and 3,661 of the 6,917 participants of 2011--2012 (participant numbers 62161 to 67292) \cite{koffman2025}. Age, sex and survey cycle came from the participant file of the course. Because the step file does not say when the device was worn, we added the NHANES minute-level wear status (wake wear, sleep wear, non-wear or unknown) and quality flags for the same participants and minutes. All minutes with steps had a wear status. The 14,468 minutes with a wear status but no steps were all non-wear minutes, in 16 participant-days of which none was valid.
+
+\subsection{Valid days and hourly profiles}
+Recording days 1 and 9 are partial, so only days 2 to 8 were used. A minute counted as worn if it was classified as wake wear, sleep wear or unknown and had no quality flag, the rule of Koffman et al.\ \cite{koffman2025}. A day was valid if it had at least 10 hours of worn wake minutes, and a participant was analyzed if they were aged 20 or older and had at least 3 valid days. The daily total was the sum of steps over worn minutes.
+
+For the hourly analysis, steps were summed within each clock hour over worn minutes and scaled to 60 minutes. An hour with fewer than 30 worn minutes was treated as missing, which affected 2.5\% of the hours of valid days because sleep minutes count as worn. The hourly value $Y$ was then transformed as $\log(1+\text{steps per hour})$, because hourly steps are strongly right-skewed and 28.6\% of hours had no steps at all. Days 1 and 7 of the NHANES day-of-week code are Sunday and Saturday, and we defined weekend days accordingly. We checked this coding against the data: mean steps between 07:00 and 09:00 were 115 and 143 on these two days and 251 to 270 on the five other days.
+
+\begin{table}[t]
+\caption{Analyzed sample: adults aged 20 or older with at least 3 valid days.}\label{tab:sample}
+\tabsf
+\begin{tabularx}{\columnwidth}{Lr}
+\toprule
+Participants & 6,686 \\
+Valid days & 43,456 \\
+Valid days per participant, mean & 6.5 \\
+Participants with 7 valid days & 4,788 \\
+Age in years, mean (SD) & 49.6 (17.4) \\
+Female & 52.5\% \\
+Participants from 2011--2012 / 2013--2014 & 2,246 / 4,440 \\
+Steps per valid day, median (IQR) & 2,027 (1,153 to 3,276) \\
+Weekend days & 27.5\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Statistical methods}
+
+\subsection{Notation and the meaning of ``within a day''}\label{sec:within}
+Let $i=1,\dots,n$ index the participants, $j=1,\dots,J_i$ their valid days and $h=0,\dots,23$ the clock hour, and let $Y_{ijh}$ be the log hourly steps. All hourly models share the decomposition
+\begin{equation}\label{eq:decomp}
+Y_{ijh} = \mu_{w(ij)}(h) + B_i(h) + U_{ij}(h) + \varepsilon_{ijh},
+\end{equation}
+where $\mu_w(h)$ is the mean profile over the day for weekdays ($w=0$) or weekend days ($w=1$), $B_i(h)$ is the deviation of participant $i$, $U_{ij}(h)$ is the deviation of day $j$ from that participant's usual profile, and $\varepsilon_{ijh}$ is what is left in hour $h$. The three random terms have mean zero and are independent of each other.
+
+The shared rhythm $\mu_w(h)$ is a fixed effect and not a source of differences between measurements of the same kind, since every participant and day shares it. We define within-day variation as $\varepsilon_{ijh}$, the hour-to-hour deviation that remains after the shared rhythm and the participant and day deviations. This is our convention. In the functional models it corresponds to the noise term \cite{di2009,cui2023}, while the day deviation $U_{ij}(h)$ is itself variation within a day that is specific to that day. In the broader sense used for glucose monitoring \cite{rodbard2009b}, within-day variability would also include the shared rhythm and the shape of $B_i(h)$ and $U_{ij}(h)$ over the day, so we report all components separately. At hourly resolution, the boundary between $U_{ij}(h)$ and $\varepsilon_{ijh}$ depends on how smooth $U_{ij}$ is assumed to be (Section~\ref{sec:mfpca}).
+
+\subsection{Step 1: random intercept for daily totals}
+For the daily total $S_{ij}$ in thousands of steps, the baseline model is
+\begin{equation}
+S_{ij} = \beta_0 + \beta_1\,\mathrm{weekend}_{ij} + b_i + e_{ij},
+\end{equation}
+with $b_i\sim N(0,\sigma_b^2)$ and $e_{ij}\sim N(0,\sigma_e^2)$, fitted by restricted maximum likelihood with lme4 \cite{bates2015}. The intraclass correlation $\rho=\sigma_b^2/(\sigma_b^2+\sigma_e^2)$ is the share of the variance that lies between participants \cite{shrout1979}, and under the model it equals the correlation between two days of the same participant. The reliability of the mean of $D$ days is
+\begin{equation}
+R_D = \frac{D\sigma_b^2}{D\sigma_b^2+\sigma_e^2} = \frac{D\rho}{1+(D-1)\rho},
+\end{equation}
+the Spearman--Brown formula, which is also the shrinkage weight of the participant mean in the random-intercept model. The number of days needed for reliability $R$ is the smallest $D$ with $R_D\ge R$. We checked the normality assumptions by the skewness of the predicted participant effects and of the residuals, and refitted the model to $\log(1+\text{steps per day})$.
+
+\subsection{Step 2: participant and day intercepts for hourly steps}
+The second model makes $B_i(h)=b_i$ and $U_{ij}(h)=u_{ij}$ constant over the day:
+\begin{equation}
+Y_{ijh} = \mu_{w(ij)}(h) + b_i + u_{ij} + \varepsilon_{ijh},
+\end{equation}
+with $b_i\sim N(0,\sigma_b^2)$, $u_{ij}\sim N(0,\sigma_u^2)$ and $\varepsilon_{ijh}\sim N(0,\sigma_\varepsilon^2)$. The shared rhythm has one parameter for each hour and weekend status (48 means). A participant intercept shifts all of that participant's hours up or down by the same amount, and a day intercept shifts all hours of one day. The variance of the shared rhythm is the variance of the fitted fixed effects over all hours, so that the four components add up to the total variance.
+
+\subsection{Step 3: multilevel FPCA of the 24-hour profile}\label{sec:mfpca}
+MFPCA lets the participant and day deviations in \eqref{eq:decomp} be curves over the day \cite{di2009}:
+\begin{equation}
+B_i(h)=\sum_{k}\xi_{ik}\phi_k(h),\qquad U_{ij}(h)=\sum_{l}\zeta_{ijl}\psi_l(h),
+\end{equation}
+where $\phi_k$ and $\psi_l$ are the eigenfunctions of the participant-level covariance $K_B(h,h')$ and of the day-level covariance $K_W(h,h')$, and the scores $\xi_{ik}$ and $\zeta_{ijl}$ have variances $\lambda_k$ and $\gamma_l$. The covariances are estimated by the method of moments: products of centered values from two different days of the same participant estimate $K_B$, and products from the same day estimate $K_B+K_W$ plus the noise variance on the diagonal \cite{di2009}. We used the fast implementation \cite{cui2023}, \texttt{mfpca.face} in the R package refund \cite{refund}, which smooths these covariances with penalized splines \cite{xiao2016}, with 12 knots for the 24 hourly points and 99\% of the variance kept at each level. MFPCA needs complete curves, so it used the valid days with all 24 hours observed. The profiles were centered by the weekday and weekend mean profiles beforehand, so that steps 2 and 3 decompose the same kind of residuals. With 24 points per day, the split between $K_W$ and the noise is not identified without a smoothness assumption. We therefore refitted MFPCA with 8 and 16 knots, and we also report the participant share without smoothing, from the raw moment estimate of $K_B$ described below.
+
+The variance of each level was averaged over the 24 hours. The share of structured variance that lies between participants is
+\begin{equation}
+\rho_W = \frac{\sum_k\lambda_k}{\sum_k\lambda_k+\sum_l\gamma_l},
+\end{equation}
+the measure of Di et al.\ \cite{di2009}. Because MFPCA assumes a noise variance that is constant over the day, we computed the reliability of one day's value at hour $h$ without the smoother, as the raw moment estimate of $K_B(h,h)$, the mean product of residuals from two different days of the same participant, divided by the observed variance at that hour. The days needed followed as in step 1. To describe the day-to-day variation without a model, we computed the correlation between a day's deviations from the participant's mean profile at hours one to six hours apart, and the mean covariance between two different hours relative to the mean variance, which is 1 for a shift of all 24 hours and 0 for pure noise, for the raw participant covariance and for the covariance of the day deviations.
+
+\subsection{Baseline, validation and uncertainty}
+Ordinary FPCA of all days pooled, as if each day came from a different person, served as a baseline for step 3. It mixes the two levels \cite{di2009}, and we compared its leading components with the participant-level and day-level components by the absolute cosine between the eigenvectors.
+
+To validate step 1 outside the model, we took the first 6 valid days of participants with at least 6 and correlated the mean of the first 3 with the mean of the next 3, in date order, after removing the weekend effect. If days are exchangeable, this correlation equals $R_3$ computed from the intraclass correlation of the same days. We repeated the check at each hour to validate the hourly reliabilities of step 3, solving the Spearman--Brown formula for the reliability of one day. To see why days might not be exchangeable, we also correlated two of the first 6 valid days by their distance in valid-day order and by whether they were weekdays or weekend days.
+
+Confidence intervals are 2.5\% and 97.5\% percentiles over bootstrap resamples of participants \cite{efron1993}, with 200 resamples for steps 1 and 3 and 100 for step 2, whose fit takes about 20 seconds for one million hours. A participant drawn twice entered the resample as two participants. The sensitivity analyses repeated all three steps under an alternative valid-day rule, the first two conditions of Koffman et al.\ (at least 1,368 worn minutes and 420 minutes of wake wear, without their third condition, which needs another activity measure) \cite{koffman2025}, with at least 4 valid days, and in each survey cycle separately. We did not use the NHANES survey weights, so the shares describe the analyzed sample and not the US adult population.
+
+\section{Results}
+
+\subsection{Sample}
+Of the 11,437 participants in the step file, 7,267 were aged 20 or older, 6,992 had at least one valid day, and 6,686 had at least 3 valid days and formed the analyzed sample, with 43,456 valid days (Table~\ref{tab:sample}). Most participants (4,788) had 7 valid days. The median participant-day had 2,027 steps, which is low because ADEPT gives the lowest counts of the step algorithms compared on these data \cite{koffman2025}. One participant's week in \figref{1}a shows the two kinds of variation studied here: the days differ both in their total and in when the steps occur.
+
+Daily totals were right-skewed, with a mean of 2,492 steps per valid day (SD 1,945) against the median of 2,027 and a skewness of 2.02 (\figref{1}b). A valid day had a median of 15.25 hours of wake wear. Weekdays averaged 2,535 to 2,605 steps, Saturdays 2,371 and Sundays 2,122. Participants who walked more also varied more from day to day: across participants, the mean and the standard deviation of daily steps correlated at 0.77. The 581 adults excluded for having fewer than 3 valid days were younger than the analyzed adults (mean age 44.4 against 49.6 years) and had a similar share of women (51.3\% against 52.5\%).
+
+\subsection{Daily totals: most variance lies between participants}
+In the random-intercept model for daily totals, the standard deviation between participants was 1,520 steps and the standard deviation between days of the same participant was 1,204 steps (Table~\ref{tab:shares}). Weekend days had 327 fewer steps than weekdays. The intraclass correlation was 0.61 (95\% CI 0.60 to 0.63), so a single day is a moderate measure of a person's usual volume. By the Spearman--Brown formula, 3 days give a reliability of 0.8 and 6 days a reliability of 0.9, or 3 and 7 days at the lower end of the interval (\figref{3}a). The assumptions of this model hold only roughly. On the original scale, the predicted participant effects and the day residuals were right-skewed (skewness 1.52 and 1.25), as expected from the growth of the day-to-day spread with the participant mean. On the log scale, the residuals were close to symmetric (skewness $-0.38$), but the participant effects became left-skewed ($-1.22$) because of a few participants with very few steps, and the intraclass correlation was 0.75. We report the original scale as the main result, because the mean of daily steps is the summary used in practice, and treat the difference between the scales as a limitation.
+
+The split-half check found a small departure from the model. In 5,828 participants with at least 6 valid days, the mean of the first 3 days correlated with the mean of the next 3 at 0.81 (95\% CI 0.80 to 0.82), against 0.84 predicted from the intraclass correlation of the same days, a difference of $-0.03$ (95\% CI $-0.04$ to $-0.02$). Days are therefore not fully exchangeable. Two weekdays of the same participant correlated at 0.70, but a weekday and a weekend day only at 0.56, so participants differ in their weekend effect. Days also agreed less the further apart they were, from 0.68 for adjacent valid days to 0.57 for days five valid days apart. The observed value still gives a reliability above 0.8 for the mean of 3 days.
+
+\begin{table*}[t]
+\caption{Shares of variance in the three steps. Step 2 is shown as shares of the total variance of log hourly steps and as shares after removing the shared rhythm. Step 3 decomposes the same kind of residuals on complete days, with 12 knots. Its day and within-day shares depend on the smoothing (Table~\ref{tab:sens}). Brackets: 95\% bootstrap intervals over participants.}\label{tab:shares}
+\tabsf
+\begin{tabularx}{\textwidth}{Lrrrr}
+\toprule
+Component & Step 1: daily totals & Step 2: share of total & Step 2: without rhythm & Step 3: MFPCA \\
+\midrule
+Shared rhythm (weekday or weekend mean by hour) & -- & 0.37 [0.36, 0.37] & -- & -- \\
+Participant & 0.61 [0.60, 0.63] & 0.08 [0.08, 0.08] & 0.13 [0.12, 0.13] & 0.34 [0.32, 0.35] \\
+Day within participant & 0.39 [0.37, 0.40] & 0.01 [0.01, 0.01] & 0.02 [0.02, 0.02] & 0.41 [0.40, 0.42] \\
+Within day & -- & 0.54 [0.54, 0.55] & 0.85 [0.85, 0.86] & 0.25 [0.25, 0.27] \\
+\midrule
+Participant / (participant + day) & 0.61 & -- & 0.87 & 0.45 [0.44, 0.47] \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Hourly steps with participant and day intercepts}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.72\textwidth]{../figures/fig1_shares.pdf}
+\caption{Shares of variance in the three steps. Step 1 decomposes daily totals and has no within-day part. Steps 2 and 3 decompose log hourly steps after removing the shared weekday or weekend rhythm, which explains a further 37\% of the total variance. In step 2 the within-day part is the hour-to-hour residual. In step 3 it is the noise left after the participant and day curves, with 12 knots; its split from the day level depends on the smoothing (Table~3).}\label{fig:shares}
+\end{figure*}
+
+At the hourly scale, the model used 1,016,784 hours. The shared rhythm explained 37\% of the total variance of log hourly steps (95\% CI 36\% to 37\%), with low activity at night, a steep rise between 05:00 and 08:00, and a later rise on weekend mornings (\figref{1}c). Of the variance around the rhythm, the participant intercept took 13\% (12\% to 13\%), the day intercept 2\% (2\% to 2\%) and the hour-to-hour residual 85\% (85\% to 86\%) (Table~\ref{tab:shares} and Fig.~\ref{fig:shares}). Read literally, this model says that days of the same person hardly differ and that almost all variation is noise within the day. Since daily totals do vary from day to day, this reading is suspect, and step 3 shows why.
+
+\subsection{Hourly profiles with MFPCA}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.9\textwidth]{../figures/fig2_by_hour.pdf}
+\caption{Levels by hour of the day. \textbf{a}, MFPCA participant-level and day-level variance, noise variance, their sum (model total) and the observed variance of the centered log hourly steps. Open circles: participant variance estimated without smoothing, from products of residuals of two different days of the same participant. \textbf{b}, Reliability of one day's value at each hour: raw participant variance divided by the observed variance (line), and the value implied by the correlation between the means of the first 3 and the next 3 valid days (points).}\label{fig:hour}
+\end{figure*}
+
+MFPCA used the 38,808 valid days (89.3\%) with all 24 hours observed, from 6,475 participants. Of the variance around the shared rhythm, 34\% (32\% to 35\%) lay at the participant level, 41\% (40\% to 42\%) at the day level and 25\% (25\% to 27\%) in the hour-to-hour noise (Table~\ref{tab:shares}), and $\rho_W=0.45$ (0.44 to 0.47). Only the participant share is close to a property of the data alone. Without smoothing it was 35\%, and with 8 and 16 knots 32\% and 34\%, while the day share moved from 33\% to 53\%, the noise share from 35\% to 13\% and $\rho_W$ from 0.49 to 0.39 (Table~\ref{tab:sens}). The bootstrap intervals keep the number of knots fixed and choose the penalty again in each resample, so they do not include this uncertainty, and the penalty choice puts the day and noise intervals off center. The smoothed participant variance differed from the raw moment estimate by at most 10\% of the raw value, most in the morning peak (Fig.~\ref{fig:hour}a).
+
+What a day intercept misses is visible without any model. A day's deviations from the participant's usual profile correlated at 0.29 between hours one hour apart, 0.14 two hours apart and 0.05 four hours apart, and close to zero beyond. Averaged over all pairs of different hours, the covariance of these day deviations was 0.04 of their variance, against 0.32 for the participant deviations. Days of the same participant therefore differ mostly by short, hour-scale deviations, which a whole-day intercept cannot represent and which step 2 left in its residual, whereas participants differ more by a level that persists through the day.
+
+The reliability of a single day's value at a given hour ranged from 0.26 at 03:00 to 0.43 at 07:00 (Fig.~\ref{fig:hour}b). For a reliability of 0.8, 6 to 7 days are needed between 06:00 and 10:00, 8 to 10 in the afternoon and 8 to 12 between 00:00 and 05:00. The split-half check at each hour gave the same number of days or up to two more. The MFPCA fit, which assumes a constant noise variance, would have asked for up to 14 days at night, where its total variance was up to 21\% above the observed one.
+
+The eigenfunctions show what participants and days differ by (\figref{2}). The first participant component (43\% of the participant-level variance) is close to zero between 00:00 and 04:00, peaks at 08:00 and stays high until about 20:00, so it measures the overall daytime level. The second (28\%) is negative between 04:00 and 12:00 and positive at night and in the evening, so it separates early from late activity. At the day level, the first component (17\%) is a peak between 07:00 and 09:00 and the second (13\%) moves activity from the early morning to the rest of the day, but the first three components explain only 42\% of the day-level variance, as expected if short deviations occur at different times on different days.
+
+Pooled FPCA, which ignores the participant labels, found a first component that explained 21.6\% of the variance. Its absolute cosine with the first participant component was 0.99, and with the first day component 0.88 (\figref{2}c). The pooled component thus resembles the participant-level shape, but pooled FPCA cannot say which share of its variance comes from participants and which from days.
+
+\subsection{Sensitivity analyses}
+The answers changed little with the sample (Table~\ref{tab:sens} and \figref{3}b). Under the alternative valid-day rule, 6,272 participants with 39,871 days remained, and the intraclass correlation was 0.623 and the step 3 participant share 0.342. With at least 4 valid days, every estimate differed from the main analysis by less than 0.01. The two survey cycles gave intraclass correlations of 0.605 and 0.620 and step 3 participant shares of 0.335 and 0.340, and 3 days gave a reliability of 0.8 in every sample.
+
+\begin{table}[t]
+\caption{Sensitivity analyses. Upper part: ICC of daily steps (step 1) and participant share of the variance around the shared rhythm (steps 2 and 3). Lower part: MFPCA shares in the main sample with 8, 12 and 16 knots.}\label{tab:sens}
+\tabsf
+\begin{tabularx}{\columnwidth}{Lrrrr}
+\toprule
+Sample & $n$ & ICC & Step 2 & Step 3 \\
+\midrule
+Main analysis & 6,686 & 0.615 & 0.126 & 0.339 \\
+Other valid-day rule & 6,272 & 0.623 & 0.129 & 0.342 \\
+At least 4 valid days & 6,516 & 0.615 & 0.124 & 0.339 \\
+2011--2012 only & 2,246 & 0.605 & 0.121 & 0.335 \\
+2013--2014 only & 4,440 & 0.620 & 0.129 & 0.340 \\
+\midrule
+Knots & Participant & Day & Noise & $\rho_W$ \\
+\midrule
+8 & 0.318 & 0.329 & 0.353 & 0.492 \\
+12 (main) & 0.339 & 0.412 & 0.249 & 0.451 \\
+16 & 0.339 & 0.530 & 0.131 & 0.390 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+
+The answer to the M8 question depends on what is measured from a day. For the daily total of steps, 61\% of the variance lies between participants, and a few days measure a person's usual volume. For a single hour, the shared rhythm takes 37\% of the variance, and of the rest only about a third (34\%) lies between participants. The cause is simple. Participants differ more than days do by a level that persists through the day, whereas days differ mostly by short, hour-scale deviations, and summing 24 hours averages these deviations out much more than the level.
+
+The two hourly models disagree about the day level for the same reason. A day intercept moves a whole day up or down, but day deviations are correlated only over a few hours, so the intercept model leaves them in its residual and reports 85\% of the variance as within-day noise. MFPCA gives these deviations a place at the day level. How much it puts there and how much into noise depends on the smoothing, because hourly data cannot tell a deviation that lasts one hour from noise in that hour. All versions agree that about a third of the variance around the rhythm lies between participants and two thirds within them. This is the course argument for functional random effects: a scalar random intercept is adequate for daily totals, but for curves it misplaces the variation it is meant to separate.
+
+Our intraclass correlation of 0.61 for daily steps is close to the 55 to 60\% between-subject share that Matthews et al.\ \cite{matthews2002} found for accelerometer counts, and the 3 days needed for a reliability of 0.8 match their 3 to 4 days. Cui et al.\ \cite{cui2023} reported $\rho_W=0.36$ for minute-level activity counts in NHANES 2003--2006. Our $\rho_W$ ranged from 0.39 to 0.49 with the smoothing, and the resolution and the smoothing differ between the two analyses, so the values cannot be compared directly.
+
+For study design, the results give a simple rule. The seven days of the NHANES protocol give a reliability above 0.9 for the mean daily volume of steps, and three days would suffice for 0.8. A study of activity at a given clock hour needs more days: 6 to 7 in the morning, 8 to 10 in the afternoon and up to 12 at night, so seven days are not enough for most hours outside the morning.
+
+The analysis has several limitations. (1) ADEPT gives the lowest step counts of the algorithms compared on these data \cite{koffman2025}, so the absolute numbers of steps do not transfer to other algorithms, and we did not test whether the variance shares do. (2) The shares depend on the scale: the intraclass correlation of daily steps was 0.61 on the original scale and 0.75 on the log scale, and the hourly models assume normal errors although 28.6\% of hours have zero steps. (3) MFPCA used only complete days, its split between the day level and noise depends on the smoothing, and the bootstrap intervals do not include this uncertainty. (4) We did not use survey weights, and the course step file contains about half of the 2011--2012 participants with accelerometry, so the shares describe this sample and not the US population, although the two cycles gave almost the same answers. (5) Sleep minutes count as worn and have almost no steps, so the night hours mostly reflect when participants sleep. (6) Days with too little wear were excluded, and if wear depends on activity, the day-level variance is underestimated. The 581 adults excluded for having fewer than 3 valid days were on average 5 years younger than the analyzed adults, so younger adults are slightly under-represented. (7) Days are not fully exchangeable, as the split-half check showed. Days further apart and days of a different type agree less, so the Spearman--Brown formula understates the days needed to measure a long-run usual level.
+
+\section{Conclusion}
+In adults of NHANES 2011--2014, wrist step counts are dominated by stable differences between people when they are summarized as daily totals (61\%), and by variation within participants when they are studied hour by hour (two thirds of the variance around the shared rhythm). Three days measure a person's daily volume of steps with a reliability of 0.8, while activity at a given clock hour needs 6 to 12 days. A model with participant and day intercepts reports most hourly variance as noise within the day, because days differ mostly by deviations that last a few hours and not by a whole-day shift. MFPCA places these deviations at the day level, but at hourly resolution the split between day level and noise depends on the smoothing. What counts as ``within a day'' should be stated explicitly, since the shared daily rhythm alone explains 37\% of the variance of hourly steps.
+
+\vspace{6pt}
+\noindent{\sffamily\small\bfseries\color{accent}Data and code availability}\quad{\small The NHANES data are public. The step counts are those provided for the course, and the wear status and quality flags are the NHANES minute-level variables for the same participants. The R code, the data and all result tables are available at \url{https://github.com/sev-rz/nhanes-steps-multilevel}; \texttt{Rscript R/run\_all.R} reproduces every number and figure in this report.}
+
+\vspace{4pt}
+\noindent{\sffamily\small\bfseries\color{accent}Acknowledgements}\quad{\small I thank Marcos Matabuena for the course Statistical Methods for Digital Health and for providing the NHANES step-count data.}
+
+{\footnotesize
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{koffman2025} Koffman L, Crainiceanu C, Muschelli J. Comparing step counting algorithms for high-resolution wrist accelerometry data in NHANES 2011--2014. \textit{Med Sci Sports Exerc} 2025;57:746--755. \href{https://doi.org/10.1249/MSS.0000000000003616}{\nolinkurl{doi:10.1249/MSS.0000000000003616}}
+\bibitem{smirnova2020} Smirnova E, Leroux A, Cao Q, et al. The predictive performance of objective measures of physical activity derived from accelerometry data for 5-year all-cause mortality in older adults: National Health and Nutritional Examination Survey 2003--2006. \textit{J Gerontol A Biol Sci Med Sci} 2020;75:1779--1785. \href{https://doi.org/10.1093/gerona/glz193}{\nolinkurl{doi:10.1093/gerona/glz193}}
+\bibitem{di2009} Di CZ, Crainiceanu CM, Caffo BS, Punjabi NM. Multilevel functional principal component analysis. \textit{Ann Appl Stat} 2009;3:458--488. \href{https://doi.org/10.1214/08-AOAS206}{\nolinkurl{doi:10.1214/08-AOAS206}}
+\bibitem{cui2023} Cui E, Li R, Crainiceanu CM, Xiao L. Fast multilevel functional principal component analysis. \textit{J Comput Graph Stat} 2023;32:366--377. \href{https://doi.org/10.1080/10618600.2022.2115500}{\nolinkurl{doi:10.1080/10618600.2022.2115500}}
+\bibitem{matthews2002} Matthews CE, Ainsworth BE, Thompson RW, Bassett DR. Sources of variance in daily physical activity levels as measured by an accelerometer. \textit{Med Sci Sports Exerc} 2002;34:1376--1381. \href{https://doi.org/10.1097/00005768-200208000-00021}{\nolinkurl{doi:10.1097/00005768-200208000-00021}}
+\bibitem{goldsmith2015} Goldsmith J, Zipunnikov V, Schrack J. Generalized multilevel function-on-scalar regression and principal component analysis. \textit{Biometrics} 2015;71:344--353. \href{https://doi.org/10.1111/biom.12278}{\nolinkurl{doi:10.1111/biom.12278}}
+\bibitem{xiao2015} Xiao L, Huang L, Schrack JA, Ferrucci L, Zipunnikov V, Crainiceanu CM. Quantifying the lifetime circadian rhythm of physical activity: a covariate-dependent functional approach. \textit{Biostatistics} 2015;16:352--367. \href{https://doi.org/10.1093/biostatistics/kxu045}{\nolinkurl{doi:10.1093/biostatistics/kxu045}}
+\bibitem{mendez2026} Méndez-Civieta Á, Wei Y, Goldsmith J. Multilevel functional quantile principal component analysis. \textit{Biostatistics} 2026;27(1):kxag017. \href{https://doi.org/10.1093/biostatistics/kxag017}{\nolinkurl{doi:10.1093/biostatistics/kxag017}}
+\bibitem{crainiceanu2024} Crainiceanu CM, Goldsmith J, Leroux A, Cui E. \textit{Functional Data Analysis with R}. Boca Raton: Chapman and Hall/CRC; 2024. \href{https://doi.org/10.1201/9781003278726}{\nolinkurl{doi:10.1201/9781003278726}}
+\bibitem{matabuena2023} Matabuena M, Petersen A. Distributional data analysis of accelerometer data from the NHANES database using nonparametric survey regression models. \textit{J R Stat Soc Ser C Appl Stat} 2023;72:294--313. \href{https://doi.org/10.1093/jrsssc/qlad007}{\nolinkurl{doi:10.1093/jrsssc/qlad007}}
+\bibitem{rodbard2009a} Rodbard D. Interpretation of continuous glucose monitoring data: glycemic variability and quality of glycemic control. \textit{Diabetes Technol Ther} 2009;11(Suppl 1):S55--S67. \href{https://doi.org/10.1089/dia.2008.0132}{\nolinkurl{doi:10.1089/dia.2008.0132}}
+\bibitem{rodbard2009b} Rodbard D. New and improved methods to characterize glycemic variability using continuous glucose monitoring. \textit{Diabetes Technol Ther} 2009;11:551--565. \href{https://doi.org/10.1089/dia.2009.0015}{\nolinkurl{doi:10.1089/dia.2009.0015}}
+\bibitem{vansomeren1999} Van Someren EJ, Swaab DF, Colenda CC, Cohen W, McCall WV, Rosenquist PB. Bright light therapy: improved sensitivity to its effects on rest-activity rhythms in Alzheimer patients by application of nonparametric methods. \textit{Chronobiol Int} 1999;16:505--518. \href{https://doi.org/10.3109/07420529908998724}{\nolinkurl{doi:10.3109/07420529908998724}}
+\bibitem{huang2002} Huang YL, Liu RY, Wang QS, Van Someren EJ, Xu H, Zhou JN. Age-associated difference in circadian sleep-wake and rest-activity rhythms. \textit{Physiol Behav} 2002;76:597--603. \href{https://doi.org/10.1016/S0031-9384(02)00733-3}{\nolinkurl{doi:10.1016/S0031-9384(02)00733-3}}
+\bibitem{bates2015} Bates D, M\"achler M, Bolker B, Walker S. Fitting linear mixed-effects models using lme4. \textit{J Stat Softw} 2015;67(1):1--48. \href{https://doi.org/10.18637/jss.v067.i01}{\nolinkurl{doi:10.18637/jss.v067.i01}}
+\bibitem{shrout1979} Shrout PE, Fleiss JL. Intraclass correlations: uses in assessing rater reliability. \textit{Psychol Bull} 1979;86:420--428. \href{https://doi.org/10.1037/0033-2909.86.2.420}{\nolinkurl{doi:10.1037/0033-2909.86.2.420}}
+\bibitem{refund} Goldsmith J, Scheipl F, Huang L, et al. \textit{refund: Regression with Functional Data}. R package version 0.1-40. \href{https://doi.org/10.32614/CRAN.package.refund}{\nolinkurl{doi:10.32614/CRAN.package.refund}}
+\bibitem{xiao2016} Xiao L, Zipunnikov V, Ruppert D, Crainiceanu C. Fast covariance estimation for high-dimensional functional data. \textit{Stat Comput} 2016;26:409--421. \href{https://doi.org/10.1007/s11222-014-9485-x}{\nolinkurl{doi:10.1007/s11222-014-9485-x}}
+\bibitem{efron1993} Efron B, Tibshirani RJ. \textit{An Introduction to the Bootstrap}. New York: Chapman \& Hall; 1993. \href{https://doi.org/10.1007/978-1-4899-4541-9}{\nolinkurl{doi:10.1007/978-1-4899-4541-9}}
+\end{thebibliography}
+}
+
+% ---------------------------------------------------------------- Supplementary
+\onecolumn
+\thispagestyle{firstpage}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{figure}{0}
+\captionsetup[figure]{font={small,sf},labelfont={bf,color=accent}}
+\banner{SUPPLEMENTARY INFORMATION}{Rakhmon-Zoda \textperiodcentered{} Participants, days and hours in wrist step counts}
+{\sffamily\bfseries\Large Supplementary figures\par}\vspace{10pt}
+
+\begin{figure}[h!]\centering
+\includegraphics[width=0.95\textwidth]{../figures/S1_data.pdf}
+\caption{The data. \textbf{a}, Hourly steps of one participant on 7 valid days (grey) and their mean (black); the participant has the median mean daily steps among participants with 7 valid days. \textbf{b}, Steps per valid day, all 43,456 valid days. \textbf{c}, Shared daily rhythm: mean log(1 + steps per hour) by clock hour on weekdays and weekend days.}
+\vspace{14pt}
+\includegraphics[width=0.95\textwidth]{../figures/S2_shapes.pdf}
+\caption{Principal shapes. \textbf{a}, First three participant-level eigenfunctions with their share of the participant-level variance. \textbf{b}, First three day-level eigenfunctions. \textbf{c}, First component of ordinary FPCA of all days pooled, scaled like the MFPCA eigenfunctions, against the first participant-level and day-level eigenfunctions. Signs are arbitrary and were chosen so that each curve has a positive sum.}
+\end{figure}
+
+\begin{figure}[h!]\centering
+\includegraphics[width=0.92\textwidth]{../figures/S3_reliability.pdf}
+\caption{Reliability and sensitivity. \textbf{a}, Reliability of the mean daily steps over $D$ valid days from the Spearman--Brown formula with the intraclass correlation of step 1 (line, grey band from its 95\% interval) and the observed correlation between the means of the first 3 and the next 3 valid days in 5,828 participants (point with 95\% interval). Open circle: prediction from the intraclass correlation of the same participants' first 6 valid days. Dotted lines: reliability 0.8 and 0.9. \textbf{b}, Participant share in the three steps (step 1: ICC of daily steps; steps 2 and 3: share of the variance around the shared rhythm) for the main analysis and four sensitivity samples.}
+\end{figure}
+
+\end{document}

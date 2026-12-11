@@ -1,0 +1,6 @@
+check,value
+minutes with steps but no wear status,0
+minutes with wear status but no steps,14468
+"of these, non-wear minutes",14468
+participant-days with such minutes,16
+"of these, valid days under the main rule",0

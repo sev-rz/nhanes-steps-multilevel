@@ -1,0 +1,34 @@
+
+Attaching package: ‘data.table’
+
+The following object is masked from ‘package:base’:
+
+    %notin%
+
+Warning message:
+In fread(cmd = sprintf("xz -dc '%s' 2>/dev/null || true", file.path(RAW_DIR,  :
+  Discarded single-line footer: <<67292,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,>>
+minutes with steps but no wear status: 0 
+                                      check value
+                                     <char> <int>
+1:    minutes with steps but no wear status     0
+2:    minutes with wear status but no steps 14468
+3:               of these, non-wear minutes 14468
+4:       participant-days with such minutes    16
+5: of these, valid days under the main rule     0
+   weekday steps_07_09
+     <int>       <num>
+1:       1    115.1281
+2:       2    250.9678
+3:       3    269.6328
+4:       4    268.3842
+5:       5    260.0592
+6:       6    252.9890
+7:       7    142.8104
+                                    step count
+                                  <char> <int>
+1:         participants in the step file 11437
+2:                      aged 20 or older  7267
+3:           with at least one valid day  6992
+4: with at least 3 valid days (analysed)  6686
+5:                   valid days analysed 43456

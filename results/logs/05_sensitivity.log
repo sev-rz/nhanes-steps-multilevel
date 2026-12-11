@@ -1,0 +1,20 @@
+
+Attaching package: ‘data.table’
+
+The following object is masked from ‘package:base’:
+
+    %notin%
+
+Loading required package: Matrix
+sample: main analysis 
+sample: other valid-day rule 
+sample: at least 4 valid days 
+sample: 2011-2012 cycle only 
+sample: 2013-2014 cycle only 
+                  sample participants  days icc_daily days_for_0.8 rhythm person   day  hour mfpca_person mfpca_day mfpca_noise rho_w
+                  <char>        <num> <num>     <num>        <num>  <num>  <num> <num> <num>        <num>     <num>       <num> <num>
+1:         main analysis         6686 43456     0.615            3  0.368  0.126 0.020 0.854        0.339     0.412       0.249 0.451
+2:  other valid-day rule         6272 39871     0.623            3  0.364  0.129 0.020 0.851        0.342     0.398       0.260 0.462
+3: at least 4 valid days         6516 42946     0.615            3  0.368  0.124 0.019 0.856        0.339     0.413       0.249 0.451
+4:  2011-2012 cycle only         2246 14584     0.605            3  0.367  0.121 0.019 0.860        0.335     0.416       0.248 0.446
+5:  2013-2014 cycle only         4440 28872     0.620            3  0.368  0.129 0.020 0.852        0.340     0.398       0.262 0.461

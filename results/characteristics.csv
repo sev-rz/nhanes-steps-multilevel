@@ -1,0 +1,14 @@
+quantity,value
+participants,6686
+valid days,43456
+"valid days per participant, mean",6.49955130122644
+participants with 7 valid days,4788
+"age, mean",49.5625186957822
+"age, SD",17.3836784461144
+"female, %",52.5276697577027
+"2011-2012 cycle, participants",2246
+"2013-2014 cycle, participants",4440
+"steps per valid day, median",2027.27954843556
+"steps per valid day, Q1",1152.56385024605
+"steps per valid day, Q3",3276.35179745299
+"weekend days, %",27.5381995581738
