@@ -80,14 +80,12 @@ stopifnot(spearman_brown(main$icc, 7) > 0.9)
 sh <- read_table("split_half.csv")
 expect(sprintf("%s (95\\%% CI %s to %s)", f2(sh$observed), f2(sh$lo), f2(sh$hi)), comma(sh$participants),
        sprintf("against %s predicted from the intraclass correlation of the same days", f2(sh$predicted)),
-       sprintf("(%s against %s)", f2(sh$observed), f2(sh$predicted)),
        sprintf("a difference of $-%s$ (95\\%% CI $-%s$ to $-%s$)", f2(-sh$gap), f2(-sh$gap_lo), f2(-sh$gap_hi)),
        sprintf("or %d and %d days at the lower end", main$days_for_0.8_at_lo, main$days_for_0.9_at_lo))
 stopifnot(sh$gap_hi < 0, sh$lo > 0.8)
 sr <- read_table("split_half_random.csv")
 expect(sprintf("the correlation was %s (middle 95\\%% of splits %s to %s) against %s predicted", f2(sr$observed), f2(sr$lo), f2(sr$hi), f2(sr$predicted)),
-       sprintf("matched the model for random days (%s against %s) but not for days in date order (%s against %s)",
-               f2(sr$observed), f2(sr$predicted), f2(sh$observed), f2(sh$predicted)))
+       sprintf("A split-half check in date order gave %s against %s predicted", f2(sh$observed), f2(sh$predicted)))
 stopifnot(abs(sr$observed - sr$predicted) < 0.01)
 
 
@@ -114,15 +112,15 @@ lv <- read_table("mfpca_levels.csv")
 l <- function(comp) lv[component == comp]
 expect(pci(l("participant")$share, l("participant")$lo, l("participant")$hi), pci(l("day")$share, l("day")$lo, l("day")$hi),
        pci(l("within_day")$share, l("within_day")$lo, l("within_day")$hi),
-       sprintf("put %s between participants, %s in shifts of whole days and %s within days",
+       sprintf("put %s between participants, %s at the day level and %s within days",
                pct(l("participant")$share), pct(l("day")$share), pct(l("within_day")$share)),
        sprintf("against %s)", pct(l("participant")$share)), sprintf("(%s of the variance around the shared rhythm)", pct(l("within_day")$share)),
-       sprintf("whole days rarely shift (%s)", pct(l("day")$share)))
+       sprintf("the day level (%s) came from", pct(l("day")$share)))
 
 res <- read_table("resolution.csv")
 expect(sprintf("%s minutes (main) & %.3f & %.3f & %.3f", 60, res[1]$participant, res[1]$day, res[1]$within_day),
        sprintf("30 minutes & %.3f & %.3f & %.3f", res[2]$participant, res[2]$day, res[2]$within_day),
-       sprintf("the participant share fell to %s, the whole-day share was %s and the within-day share rose to %s",
+       sprintf("the participant share fell to %s, the day-level share was %s and the within-day share rose to %s",
                pct(res[2]$participant), pct(res[2]$day), pct(res[2]$within_day)),
        sprintf("%s for hours and %s for half-hours", pct(res[1]$participant), pct(res[2]$participant)))
 stopifnot(res[2]$participant < res[1]$participant)
@@ -140,9 +138,15 @@ expect(sprintf("Two weekdays of the same participant correlated at %s, but a wee
                f2(lags$correlation[1]), f2(lags$correlation[2]), f2(lags$correlation[4])))
 stopifnot(abs(lags$correlation[5:6]) < 0.03, ds$value[2] < ds$value[1])
 
+dd <- read_table("day_distance.csv")
+signed <- function(x) sprintf("$%s$\\%%", sprintf("%.1f", 100 * x))
+expect(sprintf("%s between hours 1 to 3 hours apart, %s between hours 4 to 6 hours apart and %s (95\\%% CI %s to %s) between hours 7 or more hours apart",
+               signed(dd$share[1]), signed(dd$share[2]), signed(dd$share[3]), signed(dd$lo[3]), signed(dd$hi[3])))
+stopifnot(dd$share[1] > dd$share[2], dd$share[2] > dd$share[3], abs(dd$share[3]) < 0.01)
+
 bh <- read_table("mfpca_by_hour.csv")
 sp <- read_table("split_half_by_hour.csv")
-range_days <- function(hours) range(c(bh[hour %in% hours, days_for_0.8], sp[hour %in% hours, days_for_0.8]))
+range_days <- function(hours) range(bh[hour %in% hours, days_for_0.8])
 expect(sprintf("ranged from %s at %02d:00 to %s at %02d:00", f2(min(bh$reliability)), bh[which.min(reliability), hour],
                f2(max(bh$reliability)), bh[which.max(reliability), hour]),
        sprintf("%d to %d days are needed between 06:00 and 10:00, %d to %d in the afternoon and %d to %d between 00:00 and 05:00",
@@ -151,7 +155,13 @@ expect(sprintf("ranged from %s at %02d:00 to %s at %02d:00", f2(min(bh$reliabili
        sprintf("reliability of %s to %s, so %d to %d days are needed in the morning and up to %d at night",
                f2(min(bh$reliability)), f2(max(bh$reliability)), range_days(6:9)[1], range_days(6:9)[2], range_days(0:4)[2]),
        sprintf("needs %d to %d days", range_days(6:9)[1], range_days(0:4)[2]))
-stopifnot(all(sp$days_for_0.8 - bh$days_for_0.8 >= 0), all(sp$days_for_0.8 - bh$days_for_0.8 <= 2),
+step2 <- r("person")$share_without_rhythm
+expect(sprintf("implies the same one-day reliability, %s, at every hour", f2(step2)),
+       sprintf("implied %s to %s", f2(min(sp$one_day)), f2(max(sp$one_day))),
+       sprintf("(one-day reliability %s to %s against %s)", f2(min(sp$one_day)), f2(max(sp$one_day)), f2(step2)),
+       sprintf("On the log scale the daily value is %s", f2(icc[2]$icc)))
+stopifnot(min(sp$one_day) > step2, all(bh$reliability < icc[2]$icc),
+          all(sp$days_for_0.8 - bh$days_for_0.8 >= 0), all(sp$days_for_0.8 - bh$days_for_0.8 <= 2),
           all(bh[!hour %in% 5:9, days_for_0.8] > 7), all(bh$reliability < icc[1]$icc))
 
 shapes <- unique(read_table("mfpca_shapes.csv")[, .(level, pc, fve)])
@@ -191,13 +201,27 @@ s_age <- function(x) sens[sample == x]
 expect(sprintf("%s (95\\%% CI %s to %s) in adults aged 20 to 39", f2(a("daily ICC, 20-39")$estimate), f2(a("daily ICC, 20-39")$lo), f2(a("daily ICC, 20-39")$hi)),
        sprintf("%s in those aged 40 to 59, and %s", f2(s_age("aged 40-59")$icc_daily), ci("daily ICC, 60 and older")),
        sprintf("a difference of %s", ci("daily ICC, older minus younger")),
-       sprintf("needs %d days in the youngest group and %d in the oldest", s_age("aged 20-39")$days_for_0.8, s_age("aged 60 and older")$days_for_0.8),
+       sprintf("needs %d days in the youngest group and %d to %d in the oldest", s_age("aged 20-39")$days_for_0.8,
+               days_needed(a("daily ICC, 60 and older")$hi, 0.8), days_needed(a("daily ICC, 60 and older")$lo, 0.8)),
        sprintf("from %s to %s and %s, a difference of %s", f2(s_age("aged 20-39")$moment_person), f2(s_age("aged 40-59")$moment_person),
                f2(s_age("aged 60 and older")$moment_person), ci("hourly participant share, older minus younger")),
        sprintf("from %s for daily totals in adults aged 20 to 39 to %s in those aged 60 or older",
                f2(s_age("aged 20-39")$icc_daily), f2(s_age("aged 60 and older")$icc_daily)),
-       sprintf("two for adults aged 60 or older and four for those aged 20 to 39"))
-stopifnot(s_age("aged 60 and older")$days_for_0.8 == 2, s_age("aged 20-39")$days_for_0.8 == 4, a("daily ICC, older minus younger")$lo > 0,
+       sprintf("two to three for adults aged 60 or older and four for those aged 20 to 39"))
+young <- s_age("aged 20-39")
+old   <- s_age("aged 60 and older")
+sd_day    <- function(s) 1000 * sqrt(s$var_day)
+sd_person <- function(s) 1000 * sqrt(s$var_person)
+expect(sprintf("was %s steps against %s in the youngest", comma(sd_day(old)), comma(sd_day(young))),
+       sprintf("%s against %s steps per day", comma(old$mean_steps), comma(young$mean_steps)),
+       sprintf("day-to-day variation was %s against %s, and the variation between participants was %s against %s",
+               f2(sd_day(old) / old$mean_steps), f2(sd_day(young) / young$mean_steps),
+               f2(sd_person(old) / old$mean_steps), f2(sd_person(young) / young$mean_steps)),
+       sprintf("the variance between participants was %s against %s and the variance between days %s against %s",
+               f2(old$log_var_person), f2(young$log_var_person), f2(old$log_var_day), f2(young$log_var_day)))
+stopifnot(days_needed(a("daily ICC, 20-39")$lo, 0.8) == 4, days_needed(a("daily ICC, 20-39")$hi, 0.8) == 4,
+          old$log_var_person > 3 * young$log_var_person, abs(old$log_var_day / young$log_var_day - 1) < 0.2,
+          s_age("aged 60 and older")$days_for_0.8 == 2, s_age("aged 20-39")$days_for_0.8 == 4, a("daily ICC, older minus younger")$lo > 0,
           a("hourly participant share, older minus younger")$lo > 0, all(diff(sens[6:8, icc_daily]) > 0))
 
 

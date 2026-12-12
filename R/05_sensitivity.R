@@ -8,9 +8,11 @@ source("R/models.R")
 summarise_sample <- function(d) {
   d <- copy(d)
   d[, steps_k := steps / 1000]
+  d[, log_steps := log1p(steps)]
   h <- hours[d[, .(SEQN, day)], on = .(SEQN, day), nomatch = NULL]
   h[, y := log1p(steps)]
   daily <- fit_daily(d)
+  daily_log <- fit_daily(d, "log_steps")
   v <- fit_three_level(h)
   residual <- v[c("person", "day", "hour")] / sum(v[c("person", "day", "hour")])
   m <- moment_mfpca(profile_matrix(h))
@@ -18,7 +20,9 @@ summarise_sample <- function(d) {
              icc_daily = daily["icc"], days_for_0.8 = days_needed(daily["icc"], 0.8),
              rhythm = v["rhythm"] / sum(v), person = residual["person"], day = residual["day"],
              hour = residual["hour"], moment_person = m$shares[["participant"]], moment_day = m$shares[["day"]],
-             moment_within = m$shares[["within_day"]])
+             moment_within = m$shares[["within_day"]], mean_steps = mean(d$steps),
+             var_person = daily[["var_person"]], var_day = daily[["var_day"]],
+             log_var_person = daily_log[["var_person"]], log_var_day = daily_log[["var_day"]])
 }
 
 hours_of <- function(d) {

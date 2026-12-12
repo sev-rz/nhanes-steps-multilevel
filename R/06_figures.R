@@ -71,7 +71,7 @@ shares <- cbind(
 open_figure("fig1_shares", 6.4, 2.9)
 par(mar = c(4, 12, 3, 1))
 mid <- barplot(shares[, 3:1], horiz = TRUE, las = 1, xlim = c(0, 1), xlab = "Share of variance",
-               col = c(TEAL, GREY, LIGHT), legend.text = c("Participant", "Between days", "Within day"),
+               col = c(TEAL, GREY, LIGHT), legend.text = c("Participant", "Day level", "Within day"),
                args.legend = list(x = "top", horiz = TRUE, inset = c(0, -0.3), xpd = NA))
 starts <- apply(shares[, 3:1], 2, function(s) cumsum(s) - s / 2)
 labels <- ifelse(shares[, 3:1] >= 0.04, sprintf("%.2f", shares[, 3:1]), "")

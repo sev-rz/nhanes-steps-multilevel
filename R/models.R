@@ -45,8 +45,9 @@ pair_covariance <- function(Y, id) {
 
 # Step 3: multilevel FPCA by the method of moments, without smoothing (study guide 5.5; Di et al. 2009).
 # Products from the same day estimate C_T, products from two different days of the same participant estimate
-# C_b, and C_e = C_T - C_b holds the day-to-day variation. The part of C_e shared by two different hours is a
-# shift of the whole day; the rest varies from hour to hour within the day.
+# C_b, and C_e = C_T - C_b holds the day-to-day variation. The part of C_e shared by two different hours is the
+# day level (it would be a shift of the whole day if it did not depend on how far apart the hours are); the rest
+# varies from hour to hour within the day.
 moment_mfpca <- function(p) {
   C_T <- crossprod(p$Y) / nrow(p$Y)
   C_b <- pair_covariance(p$Y, p$id)

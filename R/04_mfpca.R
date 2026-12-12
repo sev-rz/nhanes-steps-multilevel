@@ -1,5 +1,5 @@
 # Step 3: multilevel FPCA of the 24-hour step profile by the method of moments, as in the study guide (5.5).
-# How is the variance split between participants, whole days and hours within a day, and at which hours does
+# How is the variance split between participants, days and hours within a day, and at which hours does
 # one day measure a participant well?
 
 ## 0. Configuration ------------------------------------------------------------
@@ -7,6 +7,14 @@ source("R/common.R")
 source("R/models.R")
 
 N_SHAPES <- 3   # eigenvectors shown at each level
+DISTANCES <- list("1 to 3" = 1:3, "4 to 6" = 4:6, "7 to 23" = 7:23)   # hours apart
+
+# Mean covariance of the day-to-day variation between hours a given distance apart, over the mean total variance.
+# A shift of the whole day adds the same covariance at every distance; short bouts add it only between nearby hours.
+distance_shares <- function(m) {
+  apart <- abs(row(m$C_e) - col(m$C_e))
+  sapply(DISTANCES, function(k) mean(m$C_e[apart %in% k])) / mean(diag(m$C_T))
+}
 
 
 ## 1. Data ---------------------------------------------------------------------
@@ -29,7 +37,7 @@ boot <- parallel::mclapply(seq_len(N_BOOT), function(b) {
   draw <- resample_ids(p$id)
   rows <- split(seq_along(p$id), p$id)[as.character(draw)]
   mb <- moment_mfpca(list(Y = p$Y[unlist(rows), ], id = rep(seq_along(draw), lengths(rows))))
-  list(shares = mb$shares, reliability = diag(mb$C_b) / diag(mb$C_T))
+  list(shares = mb$shares, reliability = diag(mb$C_b) / diag(mb$C_T), distance = distance_shares(mb))
 }, mc.cores = N_CORES)
 stopifnot(length(boot) == N_BOOT, !any(sapply(boot, inherits, "try-error")))
 
@@ -44,6 +52,12 @@ by_hour[, reliability_lo := apply(boot_rel, 2, quantile, 0.025)]
 by_hour[, reliability_hi := apply(boot_rel, 2, quantile, 0.975)]
 print_rounded(by_hour)
 save_table(by_hour, "mfpca_by_hour.csv")
+
+boot_distance <- t(sapply(boot, `[[`, "distance"))
+day_distance <- data.table(hours_apart = names(DISTANCES), share = distance_shares(m),
+                           lo = apply(boot_distance, 2, quantile, 0.025), hi = apply(boot_distance, 2, quantile, 0.975))
+print_rounded(day_distance)
+save_table(day_distance, "day_distance.csv")
 
 
 ## 3. Shapes at each level -----------------------------------------------------

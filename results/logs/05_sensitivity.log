@@ -14,16 +14,16 @@ sample: 2013-2014 cycle only
 sample: aged 20-39 
 sample: aged 40-59 
 sample: aged 60 and older 
-                  sample participants  days icc_daily days_for_0.8 rhythm person   day  hour moment_person moment_day moment_within
-                  <char>        <num> <num>     <num>        <num>  <num>  <num> <num> <num>         <num>      <num>         <num>
-1:         main analysis         6686 43456     0.615            3  0.368  0.126 0.020 0.854         0.351      0.026         0.623
-2:  other valid-day rule         6272 39871     0.623            3  0.364  0.129 0.020 0.851         0.353      0.030         0.617
-3: at least 4 valid days         6516 42946     0.615            3  0.368  0.124 0.019 0.856         0.351      0.026         0.623
-4:  2011-2012 cycle only         2246 14584     0.605            3  0.367  0.121 0.019 0.860         0.348      0.025         0.627
-5:  2013-2014 cycle only         4440 28872     0.620            3  0.368  0.129 0.020 0.852         0.352      0.026         0.622
-6:            aged 20-39         2183 13943     0.534            4  0.377  0.061 0.029 0.910         0.288      0.034         0.677
-7:            aged 40-59         2310 15060     0.578            3  0.414  0.091 0.024 0.885         0.318      0.030         0.652
-8:     aged 60 and older         2193 14453     0.678            2  0.349  0.169 0.009 0.822         0.377      0.013         0.610
+                  sample participants  days icc_daily days_for_0.8 rhythm person   day  hour moment_person moment_day moment_within mean_steps var_person var_day log_var_person log_var_day
+                  <char>        <num> <num>     <num>        <num>  <num>  <num> <num> <num>         <num>      <num>         <num>      <num>      <num>   <num>          <num>       <num>
+1:         main analysis         6686 43456     0.615            3  0.368  0.126 0.020 0.854         0.351      0.026         0.623   2492.096      2.312   1.449          0.567       0.192
+2:  other valid-day rule         6272 39871     0.623            3  0.364  0.129 0.020 0.851         0.353      0.030         0.617   2444.220      2.357   1.428          0.627       0.206
+3: at least 4 valid days         6516 42946     0.615            3  0.368  0.124 0.019 0.856         0.351      0.026         0.623   2493.773      2.319   1.453          0.558       0.192
+4:  2011-2012 cycle only         2246 14584     0.605            3  0.367  0.121 0.019 0.860         0.348      0.025         0.627   2567.162      2.353   1.536          0.562       0.193
+5:  2013-2014 cycle only         4440 28872     0.620            3  0.368  0.129 0.020 0.852         0.352      0.026         0.622   2454.178      2.287   1.404          0.569       0.192
+6:            aged 20-39         2183 13943     0.534            4  0.377  0.061 0.029 0.910         0.288      0.034         0.677   2791.480      1.913   1.672          0.236       0.204
+7:            aged 40-59         2310 15060     0.578            3  0.414  0.091 0.024 0.885         0.318      0.030         0.652   2847.668      2.355   1.722          0.353       0.188
+8:     aged 60 and older         2193 14453     0.678            2  0.349  0.169 0.009 0.822         0.377      0.013         0.610   1832.770      1.997   0.948          0.846       0.185
                                         quantity estimate    lo    hi
                                           <char>    <num> <num> <num>
 1:                              daily ICC, 20-39    0.534 0.508 0.554

@@ -24,7 +24,7 @@ are study-guide sections, and "project guide" is the course document that lists 
 | Step 1 | Random intercept for daily totals; ICC; Spearman-Brown for days needed | Course 5.1 (random intercept, ICC), 5.2 (shrinkage weight w_D, the same formula as Spearman-Brown) and 7.5 (reliability R_D of a D-day average); Matthews et al. 2002; Shrout and Fleiss 1979 | Standard |
 | Step 2 | Participant and day random intercepts for hourly steps (lme4) | Course 5.1 random intercept, with a second intercept for the day level of the three levels named at the start of Week 5; Bates et al. 2015 | Standard |
 | Step 3 | Multilevel FPCA by the method of moments, without smoothing: C_T from products on the same day, C_b from products on two different days of the same participant, C_e = C_T - C_b, then eigenvectors | Course 5.3 (the covariance identities) and 5.5 (describes exactly this estimator); course 2.2 and 7.3 (functional does not mean smooth; heavy smoothing hides real starts and stops); Di et al. 2009; the example project P8 used the same unsmoothed moments | Standard (course version) |
-| Whole day against within day | The covariance shared by two different hours of the same day is the whole-day shift; the rest of the day-to-day variance is within-day | Same idea as the day intercept of step 2, estimated without a model | Our definition, stated in Section 4.1 |
+| Day level against within day | The covariance shared by two different hours of the same day is the day level; the rest of the day-to-day variance is within-day. The covariance by distance between hours shows whether the day level is a shift of the whole day | Same idea as the day intercept of step 2, estimated without a model | Our definition, stated in Section 5.1 |
 | Baseline for step 3 | Ordinary FPCA of all days pooled | Course 5.5 and 7.6 (pooled FPCA mixes people and days); project guide 4.5 (every project needs a meaningful baseline) | Standard |
 | Definition of "within a day" | Day-to-day variation that is not shared by all hours of the day (includes measurement noise) | Course 5.3 (the day deviation includes measurement error unless it is modeled separately); without smoothing, short bouts and noise cannot be told apart, so both are within-day | Our convention, stated in Section 4.1 |
 
@@ -43,6 +43,8 @@ are study-guide sections, and "project guide" is the course document that lists 
 
 1. **Hourly resolution.** Other resolutions give other shares (Aadland et al. 2020). Tested with 30-minute bins,
    the instructor's default smoothing window; daily and hourly results are both reported.
-2. **Whole-day shift as the covariance shared by two different hours.** A direct, model-free version of the day
-   intercept of step 2; the two agree (3% and 2%).
+2. **Day level as the covariance shared by two different hours.** A direct, model-free version of the day
+   intercept of step 2 (3% and 2%). Both average the covariance over all pairs of hours, so their agreement is
+   expected. The covariance by distance shows that it comes from hours up to about 4 hours apart; hours 7 or more
+   hours apart have a slightly negative covariance (-0.8% of the variance), so whole days do not shift.
 3. **Age bands.** Common bands, not taken from a specific paper.
