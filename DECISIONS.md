@@ -48,3 +48,8 @@ are study-guide sections, and "project guide" is the course document that lists 
    expected. The covariance by distance shows that it comes from hours up to about 4 hours apart; hours 7 or more
    hours apart have a slightly negative covariance (-0.8% of the variance), so whole days do not shift.
 3. **Age bands.** Common bands, not taken from a specific paper.
+
+## Open points for the defense
+
+After the final review I found some wording problems in the article and decided to run one more check to improve
+it. The remaining wording points will be addressed in the defense presentation, not in the submitted text.
